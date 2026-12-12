@@ -13,6 +13,7 @@ import ottimizza as O  # noqa: E402
 WFO, WFF = "walk-forward, parametri ottimizzati", "walk-forward, parametri fissi"
 PREC, INS = "nessuna ottimizzazione (config. precedente)", "in-sample (bara)"
 SENZA, FRENO = "senza freno", "freno: rischio dimezzato se -20% dal picco"
+PROFILI = (("Tranquillo", "prudente", SENZA), ("Bilanciato", "medio", SENZA), ("Massimo rendimento", "aggressivo", SENZA))
 NOME_METODO = {WFO: "WF parametri ottimizzati", WFF: "WF parametri fissi", PREC: "nessuna ottimizzazione", INS: "in-sample (bara)"}
 
 
@@ -74,8 +75,14 @@ def main(data, repo):
     w("## In breve")
     w("")
     w("1. **Ottimizzare i parametri peggiora i risultati.** Scegliere ogni 6 mesi la soglia RSI, i minuti dell'ORB o il canale Donchian migliori sul passato rende *meno*, fuori campione, che tenere i parametri \"da manuale\". I parametri migliori del passato sono in buona parte fortuna.")
-    w("2. **Ottimizzare *su quali mercati* fare trading e *quanto rischiare* aiuta.** Con i parametri fissi, il walk-forward sceglie ogni 6 mesi gli strumenti e le famiglie con Sharpe passato sopra 0,3 e dosa il rischio. Così RSI(2) + ORB, nei tre profili consigliati della sezione 5, non perde da nessuna delle 13 date di partenza.")
-    w("3. **Il risultato \"ottimizzato\" che si vede di solito è un'illusione.** Se si scelgono i parametri guardando tutti i 3 anni (\"in-sample\"), 50 € diventano 11.835 €. Lo stesso metodo, applicato onestamente senza guardare il futuro, arriva al massimo a qualche centinaio di euro.")
+    prof = [riga(R, WFF, "RSI(2) + ORB", liv, fr) for _, liv, fr in PROFILI]
+    perse = max(int(r.partenze_in_perdita) for r in prof)
+    peggio = min(r.partenze_rend_annuo_peggiore for r in prof)
+    w("2. **Ottimizzare *su quali mercati* fare trading e *quanto rischiare* aiuta.** Con i parametri fissi, il walk-forward sceglie ogni 6 mesi gli strumenti e le famiglie con Sharpe passato sopra 0,3 e dosa il rischio. "
+      + (f"Così RSI(2) + ORB, nei tre profili consigliati della sezione 5, perde al massimo da {perse} partenza su 13, e la partenza peggiore fa {pct(peggio)} l'anno."
+         if perse else "Così RSI(2) + ORB, nei tre profili consigliati della sezione 5, non perde da nessuna delle 13 date di partenza."))
+    ins = riga(R, INS, "tutte le famiglie", "aggressivo", SENZA)
+    w(f"3. **Il risultato \"ottimizzato\" che si vede di solito è un'illusione.** Se si scelgono i parametri guardando tutti i 3 anni (\"in-sample\"), 50 € diventano {eur(ins.capitale_finale)}. Lo stesso metodo, applicato onestamente senza guardare il futuro, arriva al massimo a qualche centinaio di euro.")
     w("4. **Il freno sulle perdite serve poco.** Dimezzare il rischio quando il conto è sotto del 20% dal massimo riduce quasi sempre il guadagno e solo a volte migliora il caso peggiore.")
     w("5. **Configurazione consigliata:** RSI(2) + ORB, parametri fissi, strumenti scelti col walk-forward. Le regole sono nella sezione 5.")
     w("")
@@ -160,10 +167,13 @@ def main(data, repo):
     w("")
     w("| Profilo | Rischio | Freno " + INTEST)
     w("|---|---|---" + SEP)
-    for nome, liv, fr in (("Tranquillo", "prudente", SENZA), ("Bilanciato", "medio", FRENO), ("Massimo rendimento", "aggressivo", SENZA)):
+    for nome, liv, fr in PROFILI:
         w(f"| **{nome}** | {liv} | {'sì' if fr == FRENO else 'no'} | " + " | ".join(celle(riga(R, WFF, "RSI(2) + ORB", liv, fr))) + " |")
     w("")
-    w("Il profilo \"massimo rendimento\" ha guadagnato da tutte le 13 partenze. Ha però avuto cali fino al 72%: in un momento qualsiasi il conto può valere meno di un terzo del suo massimo. Va usato solo con soldi che si è pronti a perdere.")
+    mx = riga(R, WFF, "RSI(2) + ORB", "aggressivo", SENZA)
+    w(f"Il profilo \"massimo rendimento\" ha guadagnato da {13 - int(mx.partenze_in_perdita)} partenze su 13. Ha però avuto cali fino al {pct(-mx.partenze_dd_peggiore, False)}: in un momento qualsiasi il conto può valere meno di un terzo del suo massimo. Va usato solo con soldi che si è pronti a perdere.")
+    w("")
+    w("Il freno sulle perdite non è incluso. Al livello medio riduce il rendimento mediano e non elimina la partenza in perdita (sezione 6). Per altri modi di variare la dimensione dei trade vedi [ANTI_MARTINGALA.md](ANTI_MARTINGALA.md).")
     w("")
     w("### Regole")
     w("")
@@ -183,7 +193,6 @@ def main(data, repo):
         w(f"| {fam} | {sym} | {s:.2f}".replace(".", ",") + f" | {pct(base * 100, False)}"
           f" | {pct(base * 200, False)} | {pct(base * 400, False)} |".replace(".", ","))
     w("")
-    w("Nel profilo bilanciato, il rischio di ogni nuovo trade si dimezza quando il conto è sotto più del 20% dal suo massimo. Torna normale quando il conto risale sopra quella soglia.")
     w("")
     w("## 6. Cosa non migliora, e limiti onesti")
     w("")

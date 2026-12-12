@@ -8,8 +8,8 @@
 ## In breve
 
 1. **Ottimizzare i parametri peggiora i risultati.** Scegliere ogni 6 mesi la soglia RSI, i minuti dell'ORB o il canale Donchian migliori sul passato rende *meno*, fuori campione, che tenere i parametri "da manuale". I parametri migliori del passato sono in buona parte fortuna.
-2. **Ottimizzare *su quali mercati* fare trading e *quanto rischiare* aiuta.** Con i parametri fissi, il walk-forward sceglie ogni 6 mesi gli strumenti e le famiglie con Sharpe passato sopra 0,3 e dosa il rischio. Così RSI(2) + ORB, nei tre profili consigliati della sezione 5, non perde da nessuna delle 13 date di partenza.
-3. **Il risultato "ottimizzato" che si vede di solito è un'illusione.** Se si scelgono i parametri guardando tutti i 3 anni ("in-sample"), 50 € diventano 11.835 €. Lo stesso metodo, applicato onestamente senza guardare il futuro, arriva al massimo a qualche centinaio di euro.
+2. **Ottimizzare *su quali mercati* fare trading e *quanto rischiare* aiuta.** Con i parametri fissi, il walk-forward sceglie ogni 6 mesi gli strumenti e le famiglie con Sharpe passato sopra 0,3 e dosa il rischio. Così RSI(2) + ORB, nei tre profili consigliati della sezione 5, perde al massimo da 1 partenza su 13, e la partenza peggiore fa −5,3% l'anno.
+3. **Il risultato "ottimizzato" che si vede di solito è un'illusione.** Se si scelgono i parametri guardando tutti i 3 anni ("in-sample"), 50 € diventano 8.461,32 €. Lo stesso metodo, applicato onestamente senza guardare il futuro, arriva al massimo a qualche centinaio di euro.
 4. **Il freno sulle perdite serve poco.** Dimezzare il rischio quando il conto è sotto del 20% dal massimo riduce quasi sempre il guadagno e solo a volte migliora il caso peggiore.
 5. **Configurazione consigliata:** RSI(2) + ORB, parametri fissi, strumenti scelti col walk-forward. Le regole sono nella sezione 5.
 
@@ -57,12 +57,12 @@ Sul conto da 50 €, combinazione per combinazione (livello medio, senza freno):
 |---|---|---|---|---|---|---|---|---|---|
 | solo RSI(2) | WF parametri fissi | 119,24 € | −46,7% | +44,5% | +17,9% | 0/13 | −47,4% | 0 | 59,16 € (+18,3%) |
 | solo RSI(2) | WF parametri ottimizzati | 107,93 € | −63,4% | +11,0% | −34,6% | 6/13 | −71,3% | 0 | 32,36 € (−35,3%) |
-| RSI(2) + ORB | WF parametri fissi | 199,95 € | −35,1% | +57,4% | −4,9% | 1/13 | −48,2% | 0 | 52,74 € (+5,5%) |
-| RSI(2) + ORB | WF parametri ottimizzati | 173,20 € | −47,1% | −16,2% | −33,6% | 8/13 | −66,4% | 0 | 29,59 € (−40,8%) |
-| RSI(2) + ORB + Trend | WF parametri fissi | 208,78 € | −35,0% | +55,6% | −6,1% | 2/13 | −47,6% | 0 | 46,92 € (−6,2%) |
-| RSI(2) + ORB + Trend | WF parametri ottimizzati | 162,71 € | −45,3% | −30,5% | −76,5% | 9/13 | −90,4% | 5 | 28,17 € (−43,7%) |
-| tutte le famiglie | WF parametri fissi | 226,75 € | −35,8% | +65,6% | −2,2% | 1/13 | −53,9% | 0 | 48,89 € (−2,2%) |
-| tutte le famiglie | WF parametri ottimizzati | 226,40 € | −55,2% | −23,4% | −76,8% | 9/13 | −89,2% | 4 | 27,04 € (−45,9%) |
+| RSI(2) + ORB | WF parametri fissi | 182,13 € | −36,3% | +53,9% | −5,3% | 1/13 | −48,3% | 0 | 52,82 € (+5,6%) |
+| RSI(2) + ORB | WF parametri ottimizzati | 171,72 € | −47,5% | −16,3% | −33,4% | 8/13 | −66,6% | 0 | 29,64 € (−40,7%) |
+| RSI(2) + ORB + Trend | WF parametri fissi | 192,38 € | −36,4% | +56,2% | −8,0% | 2/13 | −47,5% | 0 | 46,91 € (−6,2%) |
+| RSI(2) + ORB + Trend | WF parametri ottimizzati | 163,01 € | −45,4% | −30,3% | −76,5% | 9/13 | −90,4% | 5 | 28,17 € (−43,7%) |
+| tutte le famiglie | WF parametri fissi | 221,65 € | −36,3% | +56,4% | −4,0% | 1/13 | −55,1% | 0 | 48,97 € (−2,1%) |
+| tutte le famiglie | WF parametri ottimizzati | 183,87 € | −57,8% | −30,2% | −76,8% | 9/13 | −90,9% | 5 | 30,92 € (−38,2%) |
 
 Con i parametri ottimizzati le combinazioni perdono da 6–9 partenze su 13. Con i parametri fissi da 0–2.
 
@@ -76,24 +76,24 @@ Con i parametri ottimizzati le combinazioni perdono da 6–9 partenze su 13. Con
 | solo RSI(2) | medio | sì | 70,05 € | −41,2% | +37,3% | +4,0% | 0/13 | −51,3% | 0 | 59,16 € (+18,3%) |
 | solo RSI(2) | aggressivo | no | 206,44 € | −60,3% | +62,7% | −41,6% | 2/13 | −93,1% | 2 | 103,05 € (+106,1%) |
 | solo RSI(2) | aggressivo | sì | 191,56 € | −48,4% | +43,2% | −24,0% | 2/13 | −53,6% | 0 | 59,85 € (+19,7%) |
-| RSI(2) + ORB | prudente | no | 104,72 € | −15,2% | +15,6% | +5,0% | 0/13 | −15,2% | 0 | 55,61 € (+11,2%) |
-| RSI(2) + ORB | prudente | sì | 104,72 € | −15,2% | +15,6% | +5,0% | 0/13 | −15,2% | 0 | 55,61 € (+11,2%) |
-| RSI(2) + ORB | medio | no | 199,95 € | −35,1% | +57,4% | −4,9% | 1/13 | −48,2% | 0 | 52,74 € (+5,5%) |
-| RSI(2) + ORB | medio | sì | 168,15 € | −30,2% | +44,5% | +0,5% | 0/13 | −51,2% | 0 | 51,63 € (+3,3%) |
-| RSI(2) + ORB | aggressivo | no | 397,36 € | −46,9% | +99,7% | +26,6% | 0/13 | −71,8% | 0 | 84,69 € (+69,4%) |
-| RSI(2) + ORB | aggressivo | sì | 224,42 € | −50,5% | +77,5% | −13,5% | 2/13 | −66,6% | 0 | 58,92 € (+17,8%) |
-| RSI(2) + ORB + Trend | prudente | no | 101,99 € | −22,6% | +17,0% | +7,6% | 0/13 | −22,6% | 0 | 53,96 € (+7,9%) |
-| RSI(2) + ORB + Trend | prudente | sì | 99,87 € | −22,6% | +17,0% | +7,6% | 0/13 | −22,6% | 0 | 53,96 € (+7,9%) |
-| RSI(2) + ORB + Trend | medio | no | 208,78 € | −35,0% | +55,6% | −6,1% | 2/13 | −47,6% | 0 | 46,92 € (−6,2%) |
-| RSI(2) + ORB + Trend | medio | sì | 155,64 € | −31,8% | +46,0% | −9,3% | 3/13 | −48,1% | 0 | 47,47 € (−5,1%) |
-| RSI(2) + ORB + Trend | aggressivo | no | 364,21 € | −53,0% | +79,9% | +10,1% | 0/13 | −71,8% | 0 | 66,68 € (+33,4%) |
-| RSI(2) + ORB + Trend | aggressivo | sì | 217,63 € | −52,3% | +66,8% | −12,7% | 2/13 | −66,6% | 0 | 69,25 € (+38,5%) |
-| tutte le famiglie | prudente | no | 151,12 € | −34,1% | +17,9% | +8,1% | 0/13 | −34,1% | 0 | 54,24 € (+8,5%) |
-| tutte le famiglie | prudente | sì | 157,11 € | −28,5% | +17,9% | +9,0% | 0/13 | −28,5% | 0 | 54,71 € (+9,4%) |
-| tutte le famiglie | medio | no | 226,75 € | −35,8% | +65,6% | −2,2% | 1/13 | −53,9% | 0 | 48,89 € (−2,2%) |
-| tutte le famiglie | medio | sì | 245,45 € | −36,1% | +52,8% | −7,7% | 1/13 | −56,8% | 0 | 60,35 € (+20,7%) |
-| tutte le famiglie | aggressivo | no | 80,43 € | −68,1% | +24,4% | −41,0% | 2/13 | −90,9% | 7 | 64,78 € (+29,6%) |
-| tutte le famiglie | aggressivo | sì | 46,16 € | −85,3% | −2,9% | −24,0% | 8/13 | −90,4% | 6 | 48,41 € (−3,2%) |
+| RSI(2) + ORB | prudente | no | 105,16 € | −14,1% | +15,6% | +5,0% | 0/13 | −14,1% | 0 | 55,61 € (+11,2%) |
+| RSI(2) + ORB | prudente | sì | 105,16 € | −14,1% | +15,6% | +5,0% | 0/13 | −14,1% | 0 | 55,61 € (+11,2%) |
+| RSI(2) + ORB | medio | no | 182,13 € | −36,3% | +53,9% | −5,3% | 1/13 | −48,3% | 0 | 52,82 € (+5,6%) |
+| RSI(2) + ORB | medio | sì | 161,85 € | −29,8% | +43,5% | −0,2% | 1/13 | −51,7% | 0 | 51,85 € (+3,7%) |
+| RSI(2) + ORB | aggressivo | no | 372,13 € | −48,7% | +92,9% | +25,3% | 0/13 | −70,9% | 0 | 82,95 € (+65,9%) |
+| RSI(2) + ORB | aggressivo | sì | 219,67 € | −42,0% | +38,7% | −10,5% | 2/13 | −65,7% | 0 | 58,69 € (+17,4%) |
+| RSI(2) + ORB + Trend | prudente | no | 99,92 € | −22,7% | +17,0% | +7,6% | 0/13 | −22,7% | 0 | 53,96 € (+7,9%) |
+| RSI(2) + ORB + Trend | prudente | sì | 98,88 € | −21,9% | +17,0% | +7,6% | 0/13 | −21,9% | 0 | 53,96 € (+7,9%) |
+| RSI(2) + ORB + Trend | medio | no | 192,38 € | −36,4% | +56,2% | −8,0% | 2/13 | −47,5% | 0 | 46,91 € (−6,2%) |
+| RSI(2) + ORB + Trend | medio | sì | 159,33 € | −32,5% | +47,2% | −7,9% | 3/13 | −47,9% | 0 | 47,25 € (−5,5%) |
+| RSI(2) + ORB + Trend | aggressivo | no | 318,98 € | −51,2% | +72,9% | +8,0% | 0/13 | −70,9% | 0 | 65,74 € (+31,5%) |
+| RSI(2) + ORB + Trend | aggressivo | sì | 205,59 € | −44,5% | +53,4% | −12,8% | 4/13 | −65,7% | 0 | 69,13 € (+38,3%) |
+| tutte le famiglie | prudente | no | 150,45 € | −34,2% | +16,9% | +8,1% | 0/13 | −34,2% | 0 | 54,24 € (+8,5%) |
+| tutte le famiglie | prudente | sì | 156,46 € | −28,6% | +16,9% | +9,0% | 0/13 | −28,6% | 0 | 54,71 € (+9,4%) |
+| tutte le famiglie | medio | no | 221,65 € | −36,3% | +56,4% | −4,0% | 1/13 | −55,1% | 0 | 48,97 € (−2,1%) |
+| tutte le famiglie | medio | sì | 229,61 € | −35,4% | +52,8% | −7,9% | 2/13 | −58,9% | 0 | 60,21 € (+20,4%) |
+| tutte le famiglie | aggressivo | no | 76,07 € | −72,5% | +22,6% | −40,4% | 2/13 | −92,2% | 6 | 60,14 € (+20,3%) |
+| tutte le famiglie | aggressivo | sì | 46,06 € | −84,6% | −2,7% | −23,5% | 10/13 | −89,6% | 6 | 48,69 € (−2,6%) |
 
 "Partenza peggiore" è il rendimento annuo della peggiore fra le 13 date di partenza. "Calo max peggiore" è il calo dal massimo peggiore fra quelle partenze.
 
@@ -102,17 +102,17 @@ Con i parametri ottimizzati le combinazioni perdono da 6–9 partenze su 13. Con
 | Configurazione | Rischio | Capitale finale | Calo max | Rend. annuo mediano (13 partenze) | Partenza peggiore | Partenze in perdita | Calo max peggiore | Partenze con chiusura forzata | Ultimo anno (50 € dall'11/12/2025) |
 |---|---|---|---|---|---|---|---|---|---|
 | Precedente: RSI(2) + ORB + Trend, nessuna ottimizzazione | prudente | 124,11 € | −23,5% | +23,2% | −3,1% | 1/13 | −40,9% | 0 | 48,51 € (−3,0%) |
-| **Nuova: RSI(2) + ORB, WF parametri fissi** | prudente | 104,72 € | −15,2% | +15,6% | +5,0% | 0/13 | −15,2% | 0 | 55,61 € (+11,2%) |
-| In-sample, tutte le famiglie (bara) | prudente | 232,20 € | −23,3% | +54,2% | +28,8% | 0/13 | −28,3% | 0 | 64,80 € (+29,6%) |
+| **Nuova: RSI(2) + ORB, WF parametri fissi** | prudente | 105,16 € | −14,1% | +15,6% | +5,0% | 0/13 | −14,1% | 0 | 55,61 € (+11,2%) |
+| In-sample, tutte le famiglie (bara) | prudente | 229,19 € | −23,3% | +52,7% | +28,0% | 0/13 | −28,3% | 0 | 64,80 € (+29,6%) |
 | Precedente: RSI(2) + ORB + Trend, nessuna ottimizzazione | medio | 408,15 € | −29,2% | +62,6% | −32,5% | 1/13 | −54,3% | 0 | 33,30 € (−33,4%) |
-| **Nuova: RSI(2) + ORB, WF parametri fissi** | medio | 199,95 € | −35,1% | +57,4% | −4,9% | 1/13 | −48,2% | 0 | 52,74 € (+5,5%) |
-| In-sample, tutte le famiglie (bara) | medio | 1.380,53 € | −30,2% | +143,0% | +77,2% | 0/13 | −30,2% | 0 | 90,54 € (+81,1%) |
+| **Nuova: RSI(2) + ORB, WF parametri fissi** | medio | 182,13 € | −36,3% | +53,9% | −5,3% | 1/13 | −48,3% | 0 | 52,82 € (+5,6%) |
+| In-sample, tutte le famiglie (bara) | medio | 1.359,34 € | −30,4% | +140,9% | +72,6% | 0/13 | −34,2% | 0 | 90,16 € (+80,3%) |
 | Precedente: RSI(2) + ORB + Trend, nessuna ottimizzazione | aggressivo | 1.707,74 € | −48,8% | +201,1% | +23,2% | 0/13 | −83,3% | 1 | 86,33 € (+72,7%) |
-| **Nuova: RSI(2) + ORB, WF parametri fissi** | aggressivo | 397,36 € | −46,9% | +99,7% | +26,6% | 0/13 | −71,8% | 0 | 84,69 € (+69,4%) |
-| In-sample, tutte le famiglie (bara) | aggressivo | 11.834,60 € | −46,1% | +432,0% | +189,9% | 0/13 | −46,3% | 0 | 156,06 € (+212,1%) |
+| **Nuova: RSI(2) + ORB, WF parametri fissi** | aggressivo | 372,13 € | −48,7% | +92,9% | +25,3% | 0/13 | −70,9% | 0 | 82,95 € (+65,9%) |
+| In-sample, tutte le famiglie (bara) | aggressivo | 8.461,32 € | −49,3% | +397,5% | +175,9% | 0/13 | −49,3% | 0 | 143,04 € (+186,1%) |
 
 Partendo l'11/12/2023 la configurazione precedente guadagna di più. Però i suoi strumenti, cioè i 6 indici per RSI(2), il Nasdaq per l'ORB e oro e argento per il trend, sono stati scelti guardando proprio questi 3 anni. Contiene quindi un po' di "in-sample". La nuova configurazione invece sceglie solo con i dati del passato, e ha due vantaggi:
-- **la partenza peggiore è molto meno grave.** Al livello medio la nuova fa −4,9% l'anno, la precedente −32,5%. Ai livelli prudente e aggressivo la nuova non perde da nessuna partenza;
+- **la partenza peggiore è molto meno grave.** Al livello medio la nuova fa −5,3% l'anno, la precedente −32,5%. Ai livelli prudente e aggressivo la nuova non perde da nessuna partenza;
 - **nell'ultimo anno guadagna a ogni livello.** La precedente, al livello medio, ha perso il 33,4% del conto.
 
 L'ottimizzazione non ha prodotto più guadagno. Ha prodotto **un guadagno più affidabile**.
@@ -123,11 +123,13 @@ L'ottimizzazione non ha prodotto più guadagno. Ha prodotto **un guadagno più a
 
 | Profilo | Rischio | Freno | Capitale finale | Calo max | Rend. annuo mediano (13 partenze) | Partenza peggiore | Partenze in perdita | Calo max peggiore | Partenze con chiusura forzata | Ultimo anno (50 € dall'11/12/2025) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Tranquillo** | prudente | no | 104,72 € | −15,2% | +15,6% | +5,0% | 0/13 | −15,2% | 0 | 55,61 € (+11,2%) |
-| **Bilanciato** | medio | sì | 168,15 € | −30,2% | +44,5% | +0,5% | 0/13 | −51,2% | 0 | 51,63 € (+3,3%) |
-| **Massimo rendimento** | aggressivo | no | 397,36 € | −46,9% | +99,7% | +26,6% | 0/13 | −71,8% | 0 | 84,69 € (+69,4%) |
+| **Tranquillo** | prudente | no | 105,16 € | −14,1% | +15,6% | +5,0% | 0/13 | −14,1% | 0 | 55,61 € (+11,2%) |
+| **Bilanciato** | medio | no | 182,13 € | −36,3% | +53,9% | −5,3% | 1/13 | −48,3% | 0 | 52,82 € (+5,6%) |
+| **Massimo rendimento** | aggressivo | no | 372,13 € | −48,7% | +92,9% | +25,3% | 0/13 | −70,9% | 0 | 82,95 € (+65,9%) |
 
-Il profilo "massimo rendimento" ha guadagnato da tutte le 13 partenze. Ha però avuto cali fino al 72%: in un momento qualsiasi il conto può valere meno di un terzo del suo massimo. Va usato solo con soldi che si è pronti a perdere.
+Il profilo "massimo rendimento" ha guadagnato da 13 partenze su 13. Ha però avuto cali fino al 70,9%: in un momento qualsiasi il conto può valere meno di un terzo del suo massimo. Va usato solo con soldi che si è pronti a perdere.
+
+Il freno sulle perdite non è incluso. Al livello medio riduce il rendimento mediano e non elimina la partenza in perdita (sezione 6). Per altri modi di variare la dimensione dei trade vedi [ANTI_MARTINGALA.md](ANTI_MARTINGALA.md).
 
 ### Regole
 
@@ -151,12 +153,11 @@ Il rischio per trade è la percentuale del conto che si perde se il prezzo va co
 | Opening Range Breakout | NAS100 | 0,87 | 0,4% | 0,8% | 1,6% |
 | Opening Range Breakout | SPX500 | 0,37 | 0,4% | 0,8% | 1,6% |
 
-Nel profilo bilanciato, il rischio di ogni nuovo trade si dimezza quando il conto è sotto più del 20% dal suo massimo. Torna normale quando il conto risale sopra quella soglia.
 
 ## 6. Cosa non migliora, e limiti onesti
 
 - **Aggiungere Trend e Momentum** al conto da 50 € non aiuta. Con i micro-lotti molti trade su petrolio, Bitcoin e valute sono troppo grandi per il conto, e il rischio totale diventa troppo alto. La combinazione "tutte" al livello aggressivo ha avuto chiusure forzate.
-- **Il freno** riduce il guadagno mediano in quasi tutte le configurazioni. Migliora la partenza peggiore quando il rischio è alto rispetto al conto. Con la configurazione precedente al livello medio passa da −32,5% a −4,1% l'anno. Con RSI(2) + ORB al livello medio passa da −4,9% a +0,5%.
+- **Il freno** riduce il guadagno mediano in quasi tutte le configurazioni. Migliora la partenza peggiore quando il rischio è alto rispetto al conto. Con la configurazione precedente al livello medio passa da −32,5% a −4,1% l'anno. Con RSI(2) + ORB al livello medio passa da −5,3% a −0,2%.
 - **Le 4 strategie di partenza sono state scelte guardando gli stessi 3 anni** (vedi [STRATEGIE.md](STRATEGIE.md)). Il walk-forward toglie l'ottimizzazione *dentro* le strategie, ma non la scelta iniziale delle famiglie. Nel futuro conviene aspettarsi meno di quanto mostrato qui.
 - **50 € sono pochissimi.** Il lotto minimo obbliga a saltare trade o a farli più grandi del voluto. Con versamenti mensili, anche piccoli, il conto supera prima la soglia oltre cui ogni trade ha la dimensione giusta. Il rischio per trade va calcolato sempre sul conto reale.
 - **Costi reali diversi:** il risultato vale per spread, swap e micro-lotti simili a quelli simulati. Prima di aprire il conto, controlla nella scheda del broker spread, finanziamento overnight e dimensione minima.
