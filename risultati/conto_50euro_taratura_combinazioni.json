@@ -1,0 +1,13 @@
+{
+ "RSI(2) indici + ORB Nasdaq": 0.5952380952380952,
+ "RSI(2) indici + Trend oro/argento": 0.7281553398058251,
+ "RSI(2) indici + Momentum 12m": 1.1904761904761905,
+ "ORB Nasdaq + Trend oro/argento": 0.5813953488372093,
+ "ORB Nasdaq + Momentum 12m": 0.6437768240343348,
+ "Trend oro/argento + Momentum 12m": 0.8241758241758242,
+ "RSI(2) indici + ORB Nasdaq + Trend oro/argento": 0.5660377358490566,
+ "RSI(2) indici + ORB Nasdaq + Momentum 12m": 0.5952380952380952,
+ "RSI(2) indici + Trend oro/argento + Momentum 12m": 0.6437768240343348,
+ "ORB Nasdaq + Trend oro/argento + Momentum 12m": 0.5639097744360902,
+ "RSI(2) indici + ORB Nasdaq + Trend oro/argento + Momentum 12m": 0.5357142857142857
+}

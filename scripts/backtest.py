@@ -188,7 +188,7 @@ def sig_buy_hold(d):
 
 
 # ----------------------------------------------------------------------------- strategie intraday
-def trades_orb(m5, d1, t_open, minuti, t_close):
+def trades_orb(m5, d1, t_open, minuti, t_close, target_r=None):
     """Opening Range Breakout: range dei primi `minuti`, ingresso stop sul breakout, stop al lato opposto,
     uscita a fine sessione. Un solo trade al giorno; se entrambi i lati sono toccati nella stessa barra si salta."""
     out = []
@@ -205,13 +205,13 @@ def trades_orb(m5, d1, t_open, minuti, t_close):
         dist = hi - lo
         if dist <= 0:
             continue
-        t = _breakout(g, sess, hi, lo, dist, len(sess))
+        t = _breakout(g, sess, hi, lo, dist, len(sess), target_r)
         if t:
             out.append(t)
     return out
 
 
-def _breakout(g, sess, hi, lo, dist, n_entrate):
+def _breakout(g, sess, hi, lo, dist, n_entrate, target_r=None):
     """Primo breakout del range con ordine stop; fill all'apertura della barra se c'e' un gap oltre il livello.
     Stop al lato opposto (anch'esso con fill realistico sui gap), altrimenti uscita all'ultima chiusura."""
     o, h, l = sess.open.values, sess.high.values, sess.low.values
@@ -224,11 +224,17 @@ def _breakout(g, sess, hi, lo, dist, n_entrate):
             pos, ent, stop = -1, min(o[i], lo), hi
         else:
             continue
+        tgt = ent + pos * target_r * dist if target_r else None
         for j in range(i + 1, len(sess)):
             if pos == 1 and l[j] <= stop:
                 return (pd.Timestamp(g), pos, ent, True, min(o[j], stop), 0, dist, "stop")
             if pos == -1 and h[j] >= stop:
                 return (pd.Timestamp(g), pos, ent, True, max(o[j], stop), 0, dist, "stop")
+            # take profit con ordine limite (controllato dopo lo stop: ipotesi prudente)
+            if tgt is not None and pos == 1 and h[j] >= tgt:
+                return (pd.Timestamp(g), pos, ent, False, max(o[j], tgt), 0, dist, "stop")
+            if tgt is not None and pos == -1 and l[j] <= tgt:
+                return (pd.Timestamp(g), pos, ent, False, min(o[j], tgt), 0, dist, "stop")
         return (pd.Timestamp(g), pos, ent, False, sess.close.values[-1], 0, dist, "stop")
     return None
 

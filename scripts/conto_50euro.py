@@ -1,0 +1,311 @@
+"""Simulazione realistica di un conto CFD da 50 EUR: strategie singole, varianti e combinazioni.
+
+Rispetto a backtest.py (che lavora in percentuale con posizioni frazionarie) qui il conto e' UNICO e reale:
+  * capitale iniziale 50 EUR, profitti/perdite convertiti in euro al cambio del giorno
+  * lotti discreti con dimensione minima del broker (due profili: micro-lotti e MT4/MT5 standard)
+  * margine iniziale ESMA (indici e oro 5% = leva 20, argento e petrolio 10%, forex major 3,33%,
+    AUD/USD 5%, crypto 50%): un trade si apre solo se il margine libero basta
+  * se la dimensione calcolata e' sotto il minimo si usa il lotto minimo solo se il rischio non supera
+    3 volte quello voluto, altrimenti il trade si salta
+  * chiusura forzata ESMA: se nel giorno il capitale (al prezzo peggiore) scende sotto il 50% del margine
+    usato, tutte le posizioni vengono chiuse; protezione dal saldo negativo (il conto non va sotto zero)
+  * stessi spread, slippage e swap di costs.py; stesse regole di ingresso/uscita di backtest.py
+
+Uso: python scripts/conto_50euro.py <cartella_dati> <cartella_output>
+"""
+import itertools, json, math, os, sys
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(__file__))
+import backtest as B  # noqa: E402
+from costs import costo_lato, finanziamento_annuo  # noqa: E402
+
+CAPITALE = 50.0
+INIZIO, FINE = pd.Timestamp(B.PERIODO[0]), pd.Timestamp(B.PERIODO[1])
+TOLLERANZA_MINIMO = 3.0  # lotto minimo accettato se rischia al massimo 3x il rischio voluto
+
+QUOTA = {s: "USD" for s in B.TUTTI}
+QUOTA.update({"DE30": "EUR", "UK100": "GBP", "USDJPY": "JPY"})
+MARGINE = {**{s: 0.05 for s in B.INDICI}, "XAUUSD": 0.05, "XAGUSD": 0.10, "WTICO": 0.10,
+           "EURUSD": 1 / 30, "GBPUSD": 1 / 30, "USDJPY": 1 / 30, "AUDUSD": 0.05, "BTCUSD": 0.50}
+BROKER = {
+    "micro": {"nome": "Broker con micro-lotti",
+              "min": {**{s: 0.01 for s in B.INDICI}, "XAUUSD": 0.01, "XAGUSD": 0.1, "WTICO": 0.1,
+                      **{s: 1 for s in B.FOREX}, "BTCUSD": 0.0001}},
+    "standard": {"nome": "Broker MT4/MT5 standard (0,01 lotti)",
+                 "min": {**{s: 0.1 for s in B.INDICI}, "XAUUSD": 1, "XAGUSD": 50, "WTICO": 10,
+                         **{s: 1000 for s in B.FOREX}, "BTCUSD": 0.01}},
+}
+# rischio base di ogni strategia = quello che dava volatilita' 15% annua nel report principale
+RISCHIO_BASE = {"S1": 0.0075, "S2": 0.008, "S3": 0.0041, "S4": 0.0011}
+LIVELLI = {"prudente (vol. 15%)": 1, "medio (vol. 30%)": 2, "aggressivo (vol. 60%)": 4}
+
+
+# ----------------------------------------------------------------------------- intenti di trade
+def intenti_daily(strat, sym, d, sig, rischio):
+    o, c, atr, idx = d.open.values, d.close.values, d.atr.values, d.index
+    sig = sig.reindex(idx).fillna(0).values
+    out, pos, cur = [], 0, None
+    i0 = idx.searchsorted(INIZIO)
+    ultimo = i0
+    for t in range(max(i0, 1), len(d)):
+        if idx[t] > FINE:
+            break
+        ultimo = t
+        target = int(sig[t - 1])
+        if target != pos:
+            if cur:
+                cur.update(d_out=idx[t], px_out=o[t]); out.append(cur); cur = None
+            if target != 0 and atr[t - 1] > 0:
+                cur = dict(strat=strat, sym=sym, dir=target, d_in=idx[t], px_in=o[t], base=atr[t - 1],
+                           tipo="D", k_in=1.0, k_out=1.0, rischio=rischio)
+            pos = target
+    if cur:  # chiusa all'ultima chiusura del periodo
+        cur.update(d_out=idx[ultimo] + pd.Timedelta(hours=23), px_out=c[ultimo]); out.append(cur)
+    return out
+
+
+def intenti_orb(strat, sym, trades, rischio):
+    out = []
+    for g, dirn, ent, stop_hit, uscita, _, dist, _ in trades:
+        if not (INIZIO <= g <= FINE):
+            continue
+        out.append(dict(strat=strat, sym=sym, dir=dirn, d_in=g, px_in=ent, d_out=g, px_out=uscita, base=dist,
+                        tipo="I", k_in=1.5, k_out=1.5 if stop_hit else 1.0, stop=ent - dirn * dist, rischio=rischio))
+    return out
+
+
+# ----------------------------------------------------------------------------- simulatore
+class Conto:
+    def __init__(self, D, broker, mult, capitale=CAPITALE):
+        self.D, self.min, self.mult, self.capitale = D, BROKER[broker]["min"], mult, capitale
+        idx = sorted(set().union(*[d.index for d in D.values()]))
+        c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
+        fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
+              "JPY": 1 / (c["USDJPY"] * c["EURUSD"])}
+        self.fx = {k: v.to_dict() for k, v in fx.items()}
+        self.fin = {s: finanziamento_annuo(s, D[s].index) for s in D}
+        self.stat = dict(eseguiti=0, saltati_minimo=0, saltati_margine=0, forzati_minimo=0, chiusure_forzate=0)
+
+    def eur(self, sym, g):
+        return self.fx[QUOTA[sym]][g]
+
+    def dimensiona(self, it, equity, margine_usato, g):
+        sym, fx = it["sym"], self.eur(it["sym"], g)
+        rischio_eur = it["rischio"] * self.mult * equity
+        mn = self.min[sym]
+        u = math.floor(rischio_eur / (it["base"] * fx) / mn + 1e-9) * mn
+        forzato = False
+        if u < mn:
+            if mn * it["base"] * fx <= TOLLERANZA_MINIMO * rischio_eur:
+                u, forzato = mn, True
+            else:
+                self.stat["saltati_minimo"] += 1; return 0.0
+        m_unit = it["px_in"] * fx * MARGINE[sym]
+        libero = equity - margine_usato
+        if u * m_unit > libero:
+            u = math.floor(libero / m_unit / mn + 1e-9) * mn
+            if u < mn:
+                self.stat["saltati_margine"] += 1; return 0.0
+        self.stat["eseguiti"] += 1
+        self.stat["forzati_minimo"] += forzato
+        return u
+
+    def margine(self, aperte, g):
+        return sum(p["u"] * p["mark"] * self.eur(p["sym"], g) * MARGINE[p["sym"]] for p in aperte.values())
+
+    def esegui(self, intenti):
+        D = self.D
+        simboli = sorted({it["sym"] for it in intenti}) or ["EURUSD"]
+        giorni = sorted(set().union(*[D[s].index[(D[s].index >= INIZIO) & (D[s].index <= FINE)] for s in simboli]))
+        entrate, uscite, intraday = {}, {}, {}
+        for n, it in enumerate(intenti):
+            it["id"] = n
+            if it["tipo"] == "D":
+                entrate.setdefault(it["d_in"], []).append(it)
+                uscite.setdefault(it["d_out"].normalize(), []).append(it)
+            else:
+                intraday.setdefault(it["d_in"], []).append(it)
+        cash, aperte, curva = self.capitale, {}, []
+        for ig, g in enumerate(giorni):
+            # 1) uscite all'apertura
+            for it in uscite.get(g, []):
+                p = aperte.pop(it["id"], None)
+                if p:
+                    fx = self.eur(p["sym"], g)
+                    cash += p["u"] * (p["dir"] * (it["px_out"] - p["mark"]) - costo_lato(p["sym"], it["px_out"]) * it["k_out"]) * fx
+            # 2) entrate all'apertura
+            for it in entrate.get(g, []):
+                if g not in D[it["sym"]].index or cash <= 0:
+                    continue
+                u = self.dimensiona(it, cash, self.margine(aperte, g), g)
+                if u > 0:
+                    fx = self.eur(it["sym"], g)
+                    cash -= u * costo_lato(it["sym"], it["px_in"]) * it["k_in"] * fx
+                    aperte[it["id"]] = dict(sym=it["sym"], dir=it["dir"], u=u, mark=it["px_in"])
+            # 3) prezzo peggiore del giorno per la chiusura forzata ESMA
+            peggiore = cash
+            for p in aperte.values():
+                if g in D[p["sym"]].index:
+                    row = D[p["sym"]].loc[g]
+                    px = row.low if p["dir"] > 0 else row.high
+                    peggiore += p["u"] * p["dir"] * (px - p["mark"]) * self.eur(p["sym"], g)
+            marg = self.margine(aperte, g)
+            # 4) trade intraday
+            for it in intraday.get(g, []):
+                if cash <= 0:
+                    break
+                u = self.dimensiona(it, cash, marg, g)
+                if u == 0:
+                    continue
+                fx = self.eur(it["sym"], g)
+                m_i = u * it["px_in"] * fx * MARGINE[it["sym"]]
+                peg_i = peggiore + u * it["dir"] * (it["stop"] - it["px_in"]) * fx
+                if peg_i < 0.5 * (marg + m_i):
+                    peggiore, marg = peg_i, marg + m_i  # gestito dalla chiusura forzata sotto
+                    break
+                k = costo_lato(it["sym"], it["px_in"])
+                pnl = u * (it["dir"] * (it["px_out"] - it["px_in"]) - k * it["k_in"] - k * it["k_out"]) * fx
+                cash += pnl; peggiore += pnl
+            if marg > 0 and peggiore < 0.5 * marg:
+                costo = sum(p["u"] * costo_lato(p["sym"], p["mark"]) * self.eur(p["sym"], g) for p in aperte.values())
+                cash = max(0.5 * marg - costo, 0.0)
+                aperte.clear(); self.stat["chiusure_forzate"] += 1
+            # 5) valutazione alla chiusura e swap per le notti fino al prossimo giorno
+            notti = (giorni[ig + 1] - g).days if ig + 1 < len(giorni) else 1
+            for p in aperte.values():
+                if g in D[p["sym"]].index:
+                    c = D[p["sym"]].close.loc[g]
+                    fx = self.eur(p["sym"], g)
+                    cash += p["u"] * p["dir"] * (c - p["mark"]) * fx
+                    p["mark"] = c
+                    fl, fs = self.fin[p["sym"]]
+                    tasso = (fl if p["dir"] > 0 else fs).asof(g)
+                    cash -= p["u"] * c * fx * tasso / 100 / 365 * notti
+            cash = max(cash, 0.0)
+            if cash == 0:
+                aperte.clear()
+            curva.append((g, cash))
+        return pd.Series(dict(curva))
+
+
+def riassunto(curva, stat, capitale=CAPITALE):
+    eq = curva
+    r = eq.pct_change().fillna(0)
+    return {"capitale_iniziale": capitale, "capitale_finale": round(float(eq.iloc[-1]), 2),
+            "guadagno_pct": round(float(eq.iloc[-1] / capitale - 1) * 100, 1),
+            "volatilita_pct": round(float(r.std() * np.sqrt(252)) * 100, 1),
+            "max_drawdown_pct": round(float((eq / eq.cummax() - 1).min()) * 100, 1),
+            "minimo_toccato": round(float(eq.min()), 2), **stat}
+
+
+# ----------------------------------------------------------------------------- strategie e varianti
+def costruisci(data):
+    D = {s: B.carica_daily(data, s) for s in B.TUTTI}
+    Dd = {s: d[d.index >= "2020-01-01"] for s, d in D.items()}
+    nas = B.carica_5m(data, "NAS100", "America/New_York")
+
+    def daily(strat, univ, fn):
+        return lambda r: [x for s in univ for x in intenti_daily(strat, s, Dd[s], fn(Dd[s]), r)]
+
+    orb = {}
+    def orb_v(minuti, target=None):
+        key = (minuti, target)
+        if key not in orb:
+            orb[key] = B.trades_orb(nas, D["NAS100"], "09:30", minuti, "16:00", target)
+        return lambda r: intenti_orb("S2", "NAS100", orb[key], r)
+
+    varianti = {
+        "S1": {
+            "RSI2 base: 6 indici, soglia 10, uscita SMA5": daily("S1", B.INDICI, B.sig_rsi2),
+            "RSI2 soglia 5, uscita SMA3": daily("S1", B.INDICI, lambda d: B.sig_rsi2(d, 5, 200, 3)),
+            "RSI2 soglia 20, uscita SMA10": daily("S1", B.INDICI, lambda d: B.sig_rsi2(d, 20, 200, 10)),
+            "RSI2 solo indici USA (SPX, NAS, Dow)": daily("S1", ["SPX500", "NAS100", "US30"], B.sig_rsi2),
+            "RSI2 solo S&P 500": daily("S1", ["SPX500"], B.sig_rsi2),
+        },
+        "S2": {
+            "ORB base: range 30 min, uscita 16:00": orb_v(30),
+            "ORB range 15 min": orb_v(15),
+            "ORB range 45 min": orb_v(45),
+            "ORB range 60 min": orb_v(60),
+            "ORB 30 min + take profit 1R": orb_v(30, 1.0),
+            "ORB 30 min + take profit 2R": orb_v(30, 2.0),
+        },
+        "S3": {
+            "Donchian base: 55/20 oro+argento": daily("S3", ["XAUUSD", "XAGUSD"], lambda d: B.sig_donchian(d, 55, 20, True)),
+            "Donchian 20/10 oro+argento": daily("S3", ["XAUUSD", "XAGUSD"], lambda d: B.sig_donchian(d, 20, 10, True)),
+            "Donchian 100/50 oro+argento": daily("S3", ["XAUUSD", "XAGUSD"], lambda d: B.sig_donchian(d, 100, 50, True)),
+            "Donchian 55/20 solo oro": daily("S3", ["XAUUSD"], lambda d: B.sig_donchian(d, 55, 20, True)),
+        },
+        "S4": {
+            "Momentum base: 12 mesi, 14 CFD": daily("S4", B.TUTTI, lambda d: B.sig_tsmom(d, 252, True)),
+            "Momentum 6 mesi, 14 CFD": daily("S4", B.TUTTI, lambda d: B.sig_tsmom(d, 126, True)),
+            "Momentum 3 mesi, 14 CFD": daily("S4", B.TUTTI, lambda d: B.sig_tsmom(d, 63, True)),
+            "Momentum 12 mesi solo indici + oro": daily("S4", B.INDICI + ["XAUUSD"], lambda d: B.sig_tsmom(d, 252, True)),
+        },
+    }
+    return D, varianti
+
+
+NOMI = {"S1": "RSI(2) indici", "S2": "ORB Nasdaq", "S3": "Trend oro/argento", "S4": "Momentum 12m"}
+
+
+def main(data, outdir):
+    os.makedirs(outdir, exist_ok=True)
+    D, varianti = costruisci(data)
+    righe, curve = [], {}
+
+    def gira(etichetta, gruppo, intenti_fn, broker, livello, mult, capitale=CAPITALE, salva=True):
+        conto = Conto(D, broker, mult, capitale)
+        curva = conto.esegui(intenti_fn())
+        r = {"test": gruppo, "configurazione": etichetta, "broker": BROKER[broker]["nome"], "rischio": livello,
+             **riassunto(curva, conto.stat, capitale)}
+        if salva:
+            righe.append(r)
+            curve[f"{gruppo} | {etichetta} | {broker} | {livello} | {capitale}"] = curva
+        return r
+
+    base = {s: next(iter(vs.values())) for s, vs in varianti.items()}
+    combo_fn, taratura = {}, {}
+    for n in (2, 3, 4):
+        for combo in itertools.combinations(base, n):
+            nome = " + ".join(NOMI[s] for s in combo)
+            combo_fn[nome] = (n, lambda f=1.0, combo=combo: [x for s in combo for x in base[s](RISCHIO_BASE[s] * f)])
+            # taratura: fattore che riporta la combinazione alla volatilita' di una strategia singola (15%)
+            v = gira(nome, "", combo_fn[nome][1], "micro", "", 1, salva=False)["volatilita_pct"]
+            taratura[nome] = 15.0 / v if v > 0 else 1.0
+
+    for broker in BROKER:
+        for livello, mult in LIVELLI.items():
+            # A) ogni strategia da sola, con tutte le varianti
+            for s, vs in varianti.items():
+                for nome, fn in vs.items():
+                    gira(nome, f"singola {NOMI[s]}", lambda fn=fn, s=s: fn(RISCHIO_BASE[s]), broker, livello, mult)
+            # B) tutte le combinazioni delle 4 strategie base, sullo stesso conto
+            for nome, (n, fn) in combo_fn.items():
+                gira(nome, f"combinazione di {n}, rischi sommati", fn, broker, livello, mult)
+                f = taratura[nome]
+                gira(nome, f"combinazione di {n}, rischio totale uguale", lambda fn=fn, f=f: fn(f), broker, livello, mult)
+        print("ok", broker, flush=True)
+
+    # C) quanto capitale serve con un broker standard? (strategie base, rischio prudente)
+    for cap in (50, 200, 500, 1000, 2000, 5000):
+        for s, fn in base.items():
+            gira(NOMI[s], "capitale minimo (broker standard)", lambda fn=fn, s=s: fn(RISCHIO_BASE[s]), "standard",
+                 "prudente (vol. 15%)", 1, cap)
+
+    R = pd.DataFrame(righe)
+    R.to_csv(f"{outdir}/conto_50euro.csv", index=False)
+    pd.DataFrame(curve).to_csv(f"{outdir}/conto_50euro_curve.csv.gz")
+    json.dump(taratura, open(f"{outdir}/conto_50euro_taratura_combinazioni.json", "w"), indent=1, ensure_ascii=False)
+    pd.set_option("display.width", 250, "display.max_rows", 400, "display.max_colwidth", 60)
+    cols = ["test", "configurazione", "rischio", "capitale_iniziale", "capitale_finale", "volatilita_pct",
+            "max_drawdown_pct", "eseguiti", "saltati_minimo", "saltati_margine", "forzati_minimo", "chiusure_forzate"]
+    for b in R.broker.unique():
+        print("\n=====", b)
+        print(R[R.broker == b].sort_values("capitale_finale", ascending=False)[cols].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

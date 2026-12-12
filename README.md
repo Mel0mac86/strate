@@ -4,5 +4,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Risultati: [STRATEGIE.md](STRATEGIE.md)**: le 4 strategie che hanno reso di più fra dicembre 2023 e dicembre 2026.
 
+**Conto da 50 €: [CONTO_50_EURO.md](CONTO_50_EURO.md)**: le stesse strategie da sole, unite e in più varianti, con lotti minimi, margine ESMA e chiusura forzata.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
