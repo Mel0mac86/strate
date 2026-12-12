@@ -12,5 +12,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Anti-martingala: [ANTI_MARTINGALA.md](ANTI_MARTINGALA.md)**: 8 regole per aumentare o ridurre la posizione dopo vincite e perdite, provate sul conto da 50 €.
 
+**Martingala: [MARTINGALA.md](MARTINGALA.md)**: 5 regole per aumentare la posizione dopo le perdite, sul conto da 50 € e con 5.000 ordini casuali dei trade.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
