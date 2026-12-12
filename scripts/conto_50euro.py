@@ -83,6 +83,8 @@ class Conto:
         # freno sul drawdown (opzionale): (soglia, fattore) -> se il conto e' sotto il picco di oltre `soglia`,
         # il rischio dei nuovi trade viene moltiplicato per `fattore`
         self.freno, self.picco = None, capitale
+        # dimensionamento anti-martingala (opzionale), vedi anti_molt(); None = rischio fisso in % del conto
+        self.anti, self.stato_anti, self.eq_storia, self.molt_usati = None, {}, [], []
         idx = sorted(set().union(*[d.index for d in D.values()]))
         c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
         fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
@@ -99,6 +101,13 @@ class Conto:
         rischio_eur = it["rischio"] * self.mult * equity
         if self.freno and equity < self.picco * (1 - self.freno[0]):
             rischio_eur *= self.freno[1]
+        m_anti = 1.0
+        if self.anti:
+            if self.anti["tipo"] == "fisso":
+                rischio_eur = it["rischio"] * self.mult * self.capitale
+            else:
+                m_anti = self.anti_molt(it["strat"], equity)
+                rischio_eur *= m_anti
         mn = self.min[sym]
         u = math.floor(rischio_eur / (it["base"] * fx) / mn + 1e-9) * mn
         forzato = False
@@ -115,7 +124,37 @@ class Conto:
                 self.stat["saltati_margine"] += 1; return 0.0
         self.stat["eseguiti"] += 1
         self.stat["forzati_minimo"] += forzato
+        self.molt_usati.append(m_anti)
         return u
+
+    def anti_molt(self, strat, equity):
+        """Moltiplicatore del rischio del prossimo trade.
+        streak: dopo una vincita m *= su (None = torna a 1), dopo una perdita m *= giu (None = torna a 1), m in [min, max]
+        paroli: raddoppia dopo ogni vincita, torna a 1 dopo `passi` vincite di fila o dopo una perdita
+        equity: `sopra` se il conto e' sopra la sua media degli ultimi n giorni, altrimenti `sotto`
+        Lo stato e' tenuto separato per ogni strategia (chiave `strat`)."""
+        a = self.anti
+        if a["tipo"] == "equity":
+            e = self.eq_storia
+            if len(e) < a["n"]:
+                return 1.0
+            return a["sopra"] if equity >= sum(e[-a["n"]:]) / a["n"] else a["sotto"]
+        return self.stato_anti.get(strat, {"m": 1.0})["m"]
+
+    def _registra(self, t):
+        self.trades.append(t)
+        a = self.anti
+        if not a or a["tipo"] not in ("streak", "paroli"):
+            return
+        s = self.stato_anti.setdefault(t["strat"], {"m": 1.0, "w": 0})
+        vinto = t["pnl"] > 0
+        if a["tipo"] == "paroli":
+            s["w"] = (s["w"] + 1) % a["passi"] if vinto else 0
+            s["m"] = 2.0 ** s["w"]
+        elif vinto:
+            s["m"] = 1.0 if a["su"] is None else min(s["m"] * a["su"], a["max"])
+        else:
+            s["m"] = 1.0 if a["giu"] is None else max(s["m"] * a["giu"], a["min"])
 
     def margine(self, aperte, g):
         return sum(p["u"] * p["mark"] * self.eur(p["sym"], g) * MARGINE[p["sym"]] for p in aperte.values())
@@ -137,7 +176,7 @@ class Conto:
 
         def chiudi(p, g, pnl_extra, motivo):
             p["pnl"] += pnl_extra
-            self.trades.append(dict(strat=p["strat"], sym=p["sym"], dir=p["dir"], entrata=p["d_in"], uscita=g,
+            self._registra(dict(strat=p["strat"], sym=p["sym"], dir=p["dir"], entrata=p["d_in"], uscita=g,
                                     giorni=(g - p["d_in"]).days, pnl=p["pnl"], costi=p["costi"], swap=p["swap"],
                                     capitale_entrata=p["cap"], motivo=motivo))
         for ig, g in enumerate(giorni):
@@ -185,7 +224,7 @@ class Conto:
                 k = costo_lato(it["sym"], it["px_in"])
                 ki = u * k * (it["k_in"] + it["k_out"]) * fx
                 pnl = u * it["dir"] * (it["px_out"] - it["px_in"]) * fx - ki
-                self.trades.append(dict(strat=it["strat"], sym=it["sym"], dir=it["dir"], entrata=g, uscita=g, giorni=0,
+                self._registra(dict(strat=it["strat"], sym=it["sym"], dir=it["dir"], entrata=g, uscita=g, giorni=0,
                                         pnl=pnl, costi=ki, swap=0.0, capitale_entrata=cash,
                                         motivo="stop" if it["k_out"] > 1 else "uscita/target"))
                 cash += pnl; peggiore += pnl
@@ -216,6 +255,7 @@ class Conto:
                     chiudi(p, g, 0.0, "conto azzerato")
                 aperte.clear()
             curva.append((g, cash))
+            self.eq_storia.append(cash)
             self.picco = max(self.picco, cash)
         for p in aperte.values():  # posizioni ancora aperte alla fine: valutate all'ultima chiusura
             chiudi(p, giorni[-1], 0.0, "aperta a fine test")
