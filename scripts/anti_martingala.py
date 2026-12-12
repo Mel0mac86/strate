@@ -20,6 +20,9 @@ import ottimizza as O  # noqa: E402
 VARIANTI = {
     "standard": ("Standard: rischio fisso in % del conto", None),
     "fisso": ("Rischio fisso in € sul capitale iniziale (nessun reinvestimento)", {"tipo": "fisso"}),
+    "semestrale": ("Rischio fisso in €, ricalcolato sul conto ogni 6 mesi (alle date di revisione del walk-forward)",
+                   {"tipo": "periodico", "date": [pd.Timestamp(x) for x in
+                                                  ("2024-06-11", "2024-12-11", "2025-06-11", "2025-12-11", "2026-06-11")]}),
     "paroli": ("Paroli: raddoppia dopo ogni vincita, torna a 1x dopo 3 vincite di fila o dopo una perdita",
                {"tipo": "paroli", "passi": 3}),
     "progressiva": ("Progressiva: ×1,5 dopo ogni vincita (max 3x), torna a 1x dopo una perdita",
@@ -45,27 +48,38 @@ def esegui(D, intenti, mult, anti, inizio=O.INIZIO):
 
 
 def serie(trades):
-    """Dipendenza fra un trade e il successivo della stessa strategia (in ordine di chiusura)."""
+    """Dipendenza fra il risultato di un trade e quello dell'ultimo trade della stessa strategia GIA' CHIUSO quando
+    il trade viene aperto (e' l'informazione che una regola anti-martingala puo' usare davvero). I trade intraday
+    dello stesso giorno non si vedono a vicenda; un'uscita giornaliera all'apertura e' nota prima degli ingressi."""
     out = {}
     T = pd.DataFrame(trades)
-    T = T[T.motivo != "aperta a fine test"]
+    T = T[T.motivo != "aperta a fine test"].reset_index(drop=True)
     for strat, t in T.groupby("strat", sort=False):
-        w = (t.pnl > 0).values.astype(int)
+        t = t.reset_index(drop=True)
+        vince = (t.pnl > 0).values
         r = (t.pnl / t.capitale_entrata).values
-        if len(w) < 10:
+        prec_w, succ_w, prec_r, succ_r = [], [], [], []
+        for i in range(len(t)):
+            for j in range(i - 1, -1, -1):
+                noto = t.uscita[j] < t.entrata[i] or (t.uscita[j] == t.entrata[i] and t.giorni[j] > 0)
+                if noto:
+                    prec_w.append(vince[j]); succ_w.append(vince[i]); prec_r.append(r[j]); succ_r.append(r[i])
+                    break
+        if len(succ_w) < 10:
             continue
-        prec, succ = w[:-1], w[1:]
+        prec, succ = np.array(prec_w, int), np.array(succ_w, int)
+        rp, rs = np.array(prec_r), np.array(succ_r)
         n1, n0 = int(prec.sum()), int((1 - prec).sum())
         p1 = succ[prec == 1].mean() if n1 else float("nan")
         p0 = succ[prec == 0].mean() if n0 else float("nan")
         p = succ.mean()
         se = math.sqrt(p * (1 - p) * (1 / max(n1, 1) + 1 / max(n0, 1)))
-        out[strat] = {"trade": len(w), "win_rate": round(w.mean() * 100, 1),
+        out[strat] = {"trade": len(t), "coppie": len(succ), "win_rate": round(vince.mean() * 100, 1),
                       "p_vince_dopo_vincita": round(p1 * 100, 1), "p_vince_dopo_perdita": round(p0 * 100, 1),
                       "z": round((p1 - p0) / se, 2) if se > 0 else 0.0,
-                      "rend_medio_dopo_vincita_pct": round(r[1:][prec == 1].mean() * 100, 3),
-                      "rend_medio_dopo_perdita_pct": round(r[1:][prec == 0].mean() * 100, 3),
-                      "autocorrelazione_rend": round(float(np.corrcoef(r[:-1], r[1:])[0, 1]), 3)}
+                      "rend_medio_dopo_vincita_pct": round(rs[prec == 1].mean() * 100, 3),
+                      "rend_medio_dopo_perdita_pct": round(rs[prec == 0].mean() * 100, 3),
+                      "autocorrelazione_rend": round(float(np.corrcoef(rp, rs)[0, 1]), 3)}
     return out
 
 

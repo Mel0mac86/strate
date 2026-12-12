@@ -85,6 +85,7 @@ class Conto:
         self.freno, self.picco = None, capitale
         # dimensionamento anti-martingala (opzionale), vedi anti_molt(); None = rischio fisso in % del conto
         self.anti, self.stato_anti, self.eq_storia, self.molt_usati, self._differiti = None, {}, [], [], None
+        self._rev, self.cap_rif = None, capitale
         idx = sorted(set().union(*[d.index for d in D.values()]))
         c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
         fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
@@ -105,6 +106,13 @@ class Conto:
         if self.anti:
             if self.anti["tipo"] == "fisso":
                 rischio_eur = it["rischio"] * self.mult * self.capitale
+            elif self.anti["tipo"] == "periodico":
+                # rischio fisso in euro, ricalcolato sul conto a ogni data di revisione
+                if self._rev is None:
+                    self._rev, self.cap_rif = list(self.anti["date"]), self.capitale
+                while self._rev and self._rev[0] <= g:
+                    self._rev.pop(0); self.cap_rif = equity
+                rischio_eur = it["rischio"] * self.mult * self.cap_rif
             else:
                 m_anti = self.anti_molt(it["strat"], equity)
                 rischio_eur *= m_anti
