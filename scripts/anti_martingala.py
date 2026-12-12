@@ -41,7 +41,10 @@ CONFIG = {"consigliata": "RSI(2) + ORB, walk-forward parametri fissi",
 def esegui(D, intenti, mult, anti, inizio=O.INIZIO):
     C.INIZIO = inizio
     conto = C.Conto(D, "micro", mult)
-    conto.anti = anti
+    if anti and anti["tipo"] == "freno":  # moltiplicatore legato al calo dal massimo del conto
+        conto.freno = anti["freno"]
+    else:
+        conto.anti = anti
     eq = conto.esegui([dict(x) for x in intenti])
     C.INIZIO = O.INIZIO
     return eq, conto
@@ -83,7 +86,8 @@ def serie(trades):
     return out
 
 
-def main(data, repo):
+def main(data, repo, varianti=None, prefisso="anti_martingala"):
+    varianti = varianti or VARIANTI
     # configurazione consigliata (walk-forward, parametri fissi)
     D, Dd, L = O.libreria(data)
     confini = O.PERIODI + [O.FINE + pd.Timedelta(days=1)]
@@ -98,7 +102,7 @@ def main(data, repo):
     righe, curve, dip = [], {}, {}
     for cfg, it in intenti.items():
         for liv, m in O.LIV.items():
-            for v, (nome, anti) in VARIANTI.items():
+            for v, (nome, anti) in varianti.items():
                 eq, conto = esegui(D, it, m, anti)
                 mm = O.misura(eq)
                 r = {"configurazione": cfg, "rischio": liv, "variante": v, **mm,
@@ -124,9 +128,9 @@ def main(data, repo):
                 curve[f"{cfg} | {liv} | {v}"] = eq
                 print("ok", cfg, liv, v, mm["capitale_finale"], r["partenze_rend_annuo_mediano"], r["partenze_dd_peggiore"], r["moltiplicatore_medio"], flush=True)
     R = pd.DataFrame(righe)
-    R.to_csv(f"{repo}/risultati/anti_martingala.csv", index=False)
-    pd.DataFrame(curve).to_csv(f"{repo}/risultati/anti_martingala_curve.csv.gz")
-    json.dump(dip, open(f"{repo}/risultati/anti_martingala_dipendenza_trade.json", "w"), indent=1, ensure_ascii=False)
+    R.to_csv(f"{repo}/risultati/{prefisso}.csv", index=False)
+    pd.DataFrame(curve).to_csv(f"{repo}/risultati/{prefisso}_curve.csv.gz")
+    json.dump(dip, open(f"{repo}/risultati/{prefisso}_dipendenza_trade.json", "w"), indent=1, ensure_ascii=False)
     pd.set_option("display.width", 320, "display.max_rows", 300)
     print(json.dumps(dip, indent=1, ensure_ascii=False))
     print(R.to_string(index=False))

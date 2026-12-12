@@ -100,9 +100,10 @@ class Conto:
     def dimensiona(self, it, equity, margine_usato, g):
         sym, fx = it["sym"], self.eur(it["sym"], g)
         rischio_eur = it["rischio"] * self.mult * equity
+        m_anti = 1.0
         if self.freno and equity < self.picco * (1 - self.freno[0]):
             rischio_eur *= self.freno[1]
-        m_anti = 1.0
+            m_anti = self.freno[1]
         if self.anti:
             if self.anti["tipo"] == "fisso":
                 rischio_eur = it["rischio"] * self.mult * self.capitale
@@ -114,8 +115,9 @@ class Conto:
                     self._rev.pop(0); self.cap_rif = equity
                 rischio_eur = it["rischio"] * self.mult * self.cap_rif
             else:
-                m_anti = self.anti_molt(it["strat"], equity)
-                rischio_eur *= m_anti
+                m_a = self.anti_molt(it["strat"], equity)
+                rischio_eur *= m_a
+                m_anti *= m_a
         mn = self.min[sym]
         u = math.floor(rischio_eur / (it["base"] * fx) / mn + 1e-9) * mn
         forzato = False
@@ -138,6 +140,7 @@ class Conto:
     def anti_molt(self, strat, equity):
         """Moltiplicatore del rischio del prossimo trade.
         streak: dopo una vincita m *= su (None = torna a 1), dopo una perdita m *= giu (None = torna a 1), m in [min, max]
+        dalembert: m - passo dopo una vincita, m + passo dopo una perdita, m in [min, max]
         paroli: raddoppia dopo ogni vincita, torna a 1 dopo `passi` vincite di fila o dopo una perdita
         equity: `sopra` se il conto e' sopra la sua media degli ultimi n giorni, altrimenti `sotto`
         Lo stato e' tenuto separato per ogni strategia (chiave `strat`)."""
@@ -158,17 +161,20 @@ class Conto:
 
     def _aggiorna_anti(self, t):
         a = self.anti
-        if not a or a["tipo"] not in ("streak", "paroli"):
+        if not a or a["tipo"] not in ("streak", "paroli", "dalembert"):
             return
         s = self.stato_anti.setdefault(t["strat"], {"m": 1.0, "w": 0})
         vinto = t["pnl"] > 0
         if a["tipo"] == "paroli":
             s["w"] = (s["w"] + 1) % a["passi"] if vinto else 0
             s["m"] = 2.0 ** s["w"]
+        elif a["tipo"] == "dalembert":
+            # +passo dopo una perdita, -passo dopo una vincita, fra min e max
+            s["m"] = min(max(s["m"] + (-a["passo"] if vinto else a["passo"]), a["min"]), a["max"])
         elif vinto:
-            s["m"] = 1.0 if a["su"] is None else min(s["m"] * a["su"], a["max"])
+            s["m"] = 1.0 if a["su"] is None else min(max(s["m"] * a["su"], a["min"]), a["max"])
         else:
-            s["m"] = 1.0 if a["giu"] is None else max(s["m"] * a["giu"], a["min"])
+            s["m"] = 1.0 if a["giu"] is None else min(max(s["m"] * a["giu"], a["min"]), a["max"])
 
     def margine(self, aperte, g):
         return sum(p["u"] * p["mark"] * self.eur(p["sym"], g) * MARGINE[p["sym"]] for p in aperte.values())
