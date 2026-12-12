@@ -84,7 +84,7 @@ class Conto:
         # il rischio dei nuovi trade viene moltiplicato per `fattore`
         self.freno, self.picco = None, capitale
         # dimensionamento anti-martingala (opzionale), vedi anti_molt(); None = rischio fisso in % del conto
-        self.anti, self.stato_anti, self.eq_storia, self.molt_usati = None, {}, [], []
+        self.anti, self.stato_anti, self.eq_storia, self.molt_usati, self._differiti = None, {}, [], [], None
         idx = sorted(set().union(*[d.index for d in D.values()]))
         c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
         fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
@@ -143,6 +143,12 @@ class Conto:
 
     def _registra(self, t):
         self.trades.append(t)
+        if self._differiti is not None:
+            self._differiti.append(t)
+        else:
+            self._aggiorna_anti(t)
+
+    def _aggiorna_anti(self, t):
         a = self.anti
         if not a or a["tipo"] not in ("streak", "paroli"):
             return
@@ -208,26 +214,32 @@ class Conto:
                     px = row.low if p["dir"] > 0 else row.high
                     peggiore += p["u"] * p["dir"] * (px - p["mark"]) * self.eur(p["sym"], g)
             marg = self.margine(aperte, g)
-            # 4) trade intraday
+            # 4) trade intraday: sono aperti tutti nella stessa sessione, quindi vengono dimensionati con il conto
+            #    e lo stato anti-martingala di inizio giornata (il risultato di uno non e' noto quando si apre l'altro)
+            cash0, self._differiti, marg_i = cash, [], 0.0
             for it in intraday.get(g, []):
                 if cash <= 0:
                     break
-                u = self.dimensiona(it, cash, marg, g)
+                u = self.dimensiona(it, cash0, marg + marg_i, g)
                 if u == 0:
                     continue
                 fx = self.eur(it["sym"], g)
                 m_i = u * it["px_in"] * fx * MARGINE[it["sym"]]
                 peg_i = peggiore + u * it["dir"] * (it["stop"] - it["px_in"]) * fx
-                if peg_i < 0.5 * (marg + m_i):
-                    peggiore, marg = peg_i, marg + m_i  # gestito dalla chiusura forzata sotto
+                if peg_i < 0.5 * (marg + marg_i + m_i):
+                    peggiore, marg = peg_i, marg + marg_i + m_i  # gestito dalla chiusura forzata sotto
                     break
+                marg_i += m_i
                 k = costo_lato(it["sym"], it["px_in"])
                 ki = u * k * (it["k_in"] + it["k_out"]) * fx
                 pnl = u * it["dir"] * (it["px_out"] - it["px_in"]) * fx - ki
                 self._registra(dict(strat=it["strat"], sym=it["sym"], dir=it["dir"], entrata=g, uscita=g, giorni=0,
-                                        pnl=pnl, costi=ki, swap=0.0, capitale_entrata=cash,
+                                        pnl=pnl, costi=ki, swap=0.0, capitale_entrata=cash0,
                                         motivo="stop" if it["k_out"] > 1 else "uscita/target"))
                 cash += pnl; peggiore += pnl
+            differiti, self._differiti = self._differiti, None
+            for t in differiti:
+                self._aggiorna_anti(t)
             if marg > 0 and peggiore < 0.5 * marg:
                 costo = sum(p["u"] * costo_lato(p["sym"], p["mark"]) * self.eur(p["sym"], g) for p in aperte.values())
                 nuovo = max(0.5 * marg - costo, 0.0)
