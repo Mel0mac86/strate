@@ -8,5 +8,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Metriche: [METRICHE.md](METRICHE.md)**: win rate, profit factor, Sharpe, Sortino, drawdown, expectancy, costi e rendimenti mese per mese.
 
+**Ottimizzazione: [OTTIMIZZAZIONE.md](OTTIMIZZAZIONE.md)**: walk-forward senza guardare il futuro, 60 configurazioni sul conto da 50 €, la configurazione consigliata e gli strumenti per i prossimi 6 mesi.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script

@@ -1,0 +1,14 @@
+{
+ "walk-forward, parametri ottimizzati": {
+  "rend_tot_pct": 102.5,
+  "sharpe": 0.71
+ },
+ "walk-forward, parametri fissi": {
+  "rend_tot_pct": 117.0,
+  "sharpe": 0.82
+ },
+ "in-sample": {
+  "rend_tot_pct": 595.0,
+  "sharpe": 1.82
+ }
+}
