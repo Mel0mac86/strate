@@ -14,5 +14,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Martingala: [MARTINGALA.md](MARTINGALA.md)**: 5 regole per aumentare la posizione dopo le perdite, sul conto da 50 € e con 5.000 ordini casuali dei trade.
 
+**Tabella delle metriche: [TABELLA_METRICHE.md](TABELLA_METRICHE.md)**: tutte le 14 regole di gestione del rischio con le stesse metriche, anche in Excel (`risultati/tabella_metriche.xlsx`).
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
