@@ -128,13 +128,23 @@ class Conto:
             else:
                 intraday.setdefault(it["d_in"], []).append(it)
         cash, aperte, curva = self.capitale, {}, []
+        self.trades = []  # registro dei trade chiusi (P&L in euro, costi e swap inclusi)
+
+        def chiudi(p, g, pnl_extra, motivo):
+            p["pnl"] += pnl_extra
+            self.trades.append(dict(strat=p["strat"], sym=p["sym"], dir=p["dir"], entrata=p["d_in"], uscita=g,
+                                    giorni=(g - p["d_in"]).days, pnl=p["pnl"], costi=p["costi"], swap=p["swap"],
+                                    capitale_entrata=p["cap"], motivo=motivo))
         for ig, g in enumerate(giorni):
             # 1) uscite all'apertura
             for it in uscite.get(g, []):
                 p = aperte.pop(it["id"], None)
                 if p:
                     fx = self.eur(p["sym"], g)
-                    cash += p["u"] * (p["dir"] * (it["px_out"] - p["mark"]) - costo_lato(p["sym"], it["px_out"]) * it["k_out"]) * fx
+                    k_out = p["u"] * costo_lato(p["sym"], it["px_out"]) * it["k_out"] * fx
+                    v = p["u"] * p["dir"] * (it["px_out"] - p["mark"]) * fx - k_out
+                    cash += v; p["costi"] += k_out
+                    chiudi(p, g, v, "segnale")
             # 2) entrate all'apertura
             for it in entrate.get(g, []):
                 if g not in D[it["sym"]].index or cash <= 0:
@@ -142,8 +152,10 @@ class Conto:
                 u = self.dimensiona(it, cash, self.margine(aperte, g), g)
                 if u > 0:
                     fx = self.eur(it["sym"], g)
-                    cash -= u * costo_lato(it["sym"], it["px_in"]) * it["k_in"] * fx
-                    aperte[it["id"]] = dict(sym=it["sym"], dir=it["dir"], u=u, mark=it["px_in"])
+                    k_in = u * costo_lato(it["sym"], it["px_in"]) * it["k_in"] * fx
+                    aperte[it["id"]] = dict(sym=it["sym"], dir=it["dir"], u=u, mark=it["px_in"], strat=it["strat"],
+                                            d_in=g, pnl=-k_in, costi=k_in, swap=0.0, cap=cash)
+                    cash -= k_in
             # 3) prezzo peggiore del giorno per la chiusura forzata ESMA
             peggiore = cash
             for p in aperte.values():
@@ -166,11 +178,20 @@ class Conto:
                     peggiore, marg = peg_i, marg + m_i  # gestito dalla chiusura forzata sotto
                     break
                 k = costo_lato(it["sym"], it["px_in"])
-                pnl = u * (it["dir"] * (it["px_out"] - it["px_in"]) - k * it["k_in"] - k * it["k_out"]) * fx
+                ki = u * k * (it["k_in"] + it["k_out"]) * fx
+                pnl = u * it["dir"] * (it["px_out"] - it["px_in"]) * fx - ki
+                self.trades.append(dict(strat=it["strat"], sym=it["sym"], dir=it["dir"], entrata=g, uscita=g, giorni=0,
+                                        pnl=pnl, costi=ki, swap=0.0, capitale_entrata=cash,
+                                        motivo="stop" if it["k_out"] > 1 else "uscita/target"))
                 cash += pnl; peggiore += pnl
             if marg > 0 and peggiore < 0.5 * marg:
                 costo = sum(p["u"] * costo_lato(p["sym"], p["mark"]) * self.eur(p["sym"], g) for p in aperte.values())
-                cash = max(0.5 * marg - costo, 0.0)
+                nuovo = max(0.5 * marg - costo, 0.0)
+                tot_m = self.margine(aperte, g) or 1.0
+                for p in aperte.values():
+                    quota = p["u"] * p["mark"] * self.eur(p["sym"], g) * MARGINE[p["sym"]] / tot_m
+                    chiudi(p, g, (nuovo - cash) * quota, "chiusura forzata ESMA")
+                cash = nuovo
                 aperte.clear(); self.stat["chiusure_forzate"] += 1
             # 5) valutazione alla chiusura e swap per le notti fino al prossimo giorno
             notti = (giorni[ig + 1] - g).days if ig + 1 < len(giorni) else 1
@@ -178,15 +199,21 @@ class Conto:
                 if g in D[p["sym"]].index:
                     c = D[p["sym"]].close.loc[g]
                     fx = self.eur(p["sym"], g)
-                    cash += p["u"] * p["dir"] * (c - p["mark"]) * fx
+                    v = p["u"] * p["dir"] * (c - p["mark"]) * fx
                     p["mark"] = c
                     fl, fs = self.fin[p["sym"]]
                     tasso = (fl if p["dir"] > 0 else fs).asof(g)
-                    cash -= p["u"] * c * fx * tasso / 100 / 365 * notti
+                    sw = p["u"] * c * fx * tasso / 100 / 365 * notti
+                    cash += v - sw; p["pnl"] += v - sw; p["swap"] += sw
             cash = max(cash, 0.0)
             if cash == 0:
+                for p in aperte.values():
+                    chiudi(p, g, 0.0, "conto azzerato")
                 aperte.clear()
             curva.append((g, cash))
+        for p in aperte.values():  # posizioni ancora aperte alla fine: valutate all'ultima chiusura
+            chiudi(p, giorni[-1], 0.0, "aperta a fine test")
+        self.aperte_fine = len(aperte)
         return pd.Series(dict(curva))
 
 

@@ -6,5 +6,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Conto da 50 €: [CONTO_50_EURO.md](CONTO_50_EURO.md)**: le stesse strategie da sole, unite e in più varianti, con lotti minimi, margine ESMA e chiusura forzata.
 
+**Metriche: [METRICHE.md](METRICHE.md)**: win rate, profit factor, Sharpe, Sortino, drawdown, expectancy, costi e rendimenti mese per mese.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
