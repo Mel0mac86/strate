@@ -80,6 +80,9 @@ def intenti_orb(strat, sym, trades, rischio):
 class Conto:
     def __init__(self, D, broker, mult, capitale=CAPITALE):
         self.D, self.min, self.mult, self.capitale = D, BROKER[broker]["min"], mult, capitale
+        # freno sul drawdown (opzionale): (soglia, fattore) -> se il conto e' sotto il picco di oltre `soglia`,
+        # il rischio dei nuovi trade viene moltiplicato per `fattore`
+        self.freno, self.picco = None, capitale
         idx = sorted(set().union(*[d.index for d in D.values()]))
         c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
         fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
@@ -94,6 +97,8 @@ class Conto:
     def dimensiona(self, it, equity, margine_usato, g):
         sym, fx = it["sym"], self.eur(it["sym"], g)
         rischio_eur = it["rischio"] * self.mult * equity
+        if self.freno and equity < self.picco * (1 - self.freno[0]):
+            rischio_eur *= self.freno[1]
         mn = self.min[sym]
         u = math.floor(rischio_eur / (it["base"] * fx) / mn + 1e-9) * mn
         forzato = False
@@ -211,6 +216,7 @@ class Conto:
                     chiudi(p, g, 0.0, "conto azzerato")
                 aperte.clear()
             curva.append((g, cash))
+            self.picco = max(self.picco, cash)
         for p in aperte.values():  # posizioni ancora aperte alla fine: valutate all'ultima chiusura
             chiudi(p, giorni[-1], 0.0, "aperta a fine test")
         self.aperte_fine = len(aperte)

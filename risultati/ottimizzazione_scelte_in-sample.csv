@@ -1,0 +1,20 @@
+periodo,famiglia,strumento,variante,sharpe_passato,k_famiglia
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,DE30,"RSI2<5, uscita>SMA10, filtro SMA200",0.81,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,JP225,"RSI2<10, uscita>SMA5, filtro SMA200",1.53,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,NAS100,"RSI2<20, uscita>SMA10, filtro SMA200",0.97,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,SPX500,"RSI2<10, uscita>SMA3, filtro SMA200",1.75,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,UK100,"RSI2<5, uscita>SMA10, filtro SMA200",0.56,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,US30,"RSI2<5, uscita>SMA3, filtro SMA200",0.84,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,XAGUSD,"RSI2<5, uscita>SMA10, filtro SMA200",1.33,13.56
+2023-12-11 -> 2026-12-10,RSI(2) mean reversion,XAUUSD,"RSI2<5, uscita>SMA10, filtro SMA200",1.04,13.56
+2023-12-11 -> 2026-12-10,Opening Range Breakout,NAS100,"ORB 30m, TP 1R, solo nella direzione della SMA200",1.16,2.79
+2023-12-11 -> 2026-12-10,Opening Range Breakout,SPX500,"ORB 30m, uscita 16:00, solo nella direzione della SMA50",0.47,2.79
+2023-12-11 -> 2026-12-10,Trend Donchian,XAGUSD,Donchian 55/20,0.52,1.62
+2023-12-11 -> 2026-12-10,Trend Donchian,XAUUSD,Donchian 40/20,0.97,1.62
+2023-12-11 -> 2026-12-10,Momentum,DE30,Momentum 252g,0.5,3.06
+2023-12-11 -> 2026-12-10,Momentum,JP225,Momentum 63g,0.81,3.06
+2023-12-11 -> 2026-12-10,Momentum,NAS100,Momentum 63g,0.59,3.06
+2023-12-11 -> 2026-12-10,Momentum,SPX500,Momentum 63g,0.68,3.06
+2023-12-11 -> 2026-12-10,Momentum,USDJPY,Momentum 252g,0.47,3.06
+2023-12-11 -> 2026-12-10,Momentum,XAGUSD,Momentum 63g,0.6,3.06
+2023-12-11 -> 2026-12-10,Momentum,XAUUSD,Momentum 63g,0.91,3.06
