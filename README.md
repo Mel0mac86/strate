@@ -10,5 +10,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Ottimizzazione: [OTTIMIZZAZIONE.md](OTTIMIZZAZIONE.md)**: walk-forward senza guardare il futuro, 60 configurazioni sul conto da 50 €, la configurazione consigliata e gli strumenti per i prossimi 6 mesi.
 
+**Anti-martingala: [ANTI_MARTINGALA.md](ANTI_MARTINGALA.md)**: 8 regole per aumentare o ridurre la posizione dopo vincite e perdite, provate sul conto da 50 €.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script

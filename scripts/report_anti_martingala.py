@@ -11,7 +11,7 @@ from report_ottimizzazione import eur, pct  # noqa: E402
 
 LIV = ["prudente", "medio", "aggressivo"]
 MOLT_LIV = {"prudente": 1, "medio": 2, "aggressivo": 4}
-CORTO = {"standard": "Standard (% fissa del conto)", "fisso": "Rischio fisso in €", "paroli": "Paroli",
+CORTO = {"standard": "Standard (% fissa del conto)", "fisso": "Rischio fisso in €", "semestrale": "Rischio in € ricalcolato ogni 6 mesi", "paroli": "Paroli",
          "progressiva": "Progressiva", "difensiva": "Difensiva", "completa": "Completa", "curva": "Curva del conto"}
 
 
@@ -35,6 +35,32 @@ def tabella(R, cfg, w):
               f"| {pct(r.partenze_rend_annuo_mediano)} | {pct(r.partenze_rend_annuo_peggiore)} | {int(r.partenze_in_perdita)}/13 "
               f"| {pct(r.partenze_dd_peggiore)} | {num(efficienza(r))} | {int(r.partenze_con_chiusura_forzata)} "
               f"| {eur(r.ultimo_anno_capitale_finale)} ({pct(r.ultimo_anno_rend_pct)}) |")
+
+
+def r_(R, cfg, liv, v):
+    return R[(R.configurazione == cfg) & (R.rischio == liv) & (R.variante == v)].iloc[0]
+
+
+def conclusioni(R, dip):
+    out = []
+    w = out.append
+    sc, pp = r_(R, "consigliata", "medio", "standard"), r_(R, "consigliata", "prudente", "paroli")
+    fa = [r_(R, c, "aggressivo", v) for c in CONFIG for v in ("paroli", "progressiva", "completa")]
+    fx = r_(R, "consigliata", "medio", "fisso")
+    orb = dip["consigliata"]["ORB"]
+    w("## 5. Conclusioni")
+    w("")
+    w(f"1. **Le vincite non seguono le vincite.** In nessuna strategia la probabilità di vincere dopo una vincita è significativamente più alta che dopo una perdita. Per l'ORB è anzi un po' più bassa ({pct(orb['p_vince_dopo_vincita'], False)} contro {pct(orb['p_vince_dopo_perdita'], False)}). Senza questa dipendenza l'anti-martingala non ha nulla da sfruttare.")
+    w(f"2. **Aumentare dopo le vincite (Paroli, progressiva) fa guadagnare di più solo perché si rischia di più.** A parità di rischio medio fa peggio. Il Paroli al livello prudente rischia in media {num(pp.moltiplicatore_medio)} volte di più e ha un rendimento mediano di {pct(pp.partenze_rend_annuo_mediano)} con un calo fino al {pct(-pp.partenze_dd_peggiore, False)}. La regola standard al livello medio rischia 2 volte di più, ma rende {pct(sc.partenze_rend_annuo_mediano)} con un calo fino al {pct(-sc.partenze_dd_peggiore, False)}.")
+    w(f"3. **Al livello aggressivo l'anti-martingala porta alla rovina.** Con Paroli, progressiva e completa, la chiusura forzata ESMA scatta in {min(int(x.partenze_con_chiusura_forzata) for x in fa)}–{max(int(x.partenze_con_chiusura_forzata) for x in fa)} partenze su 13. Dopo 2–3 vincite di fila il rischio arriva a 2–4 volte il normale, e la perdita che segue colpisce proprio la posizione più grande.")
+    dc, dp = r_(R, "consigliata", "medio", "difensiva"), r_(R, "precedente", "medio", "difensiva")
+    w(f"4. **Ridurre dopo le perdite (difensiva) o seguire la curva del conto dà risultati che cambiano da una configurazione all'altra.** Nella configurazione precedente la difensiva al livello medio va meglio della standard: {pct(dp.partenze_rend_annuo_mediano)} mediano, nessuna partenza in perdita. Nella consigliata, invece, rende meno della standard ({pct(dc.partenze_rend_annuo_mediano)} contro {pct(sc.partenze_rend_annuo_mediano)}) con un calo simile. La curva del conto va peggio della standard nella configurazione consigliata. Con 50 € il rischio dimezzato finisce spesso sotto il lotto minimo, e molti trade vengono saltati: parte di queste differenze dipende da quali trade si saltano, non dalla regola.")
+    w(f"5. **La sorpresa è il contrario dell'anti-martingala: il rischio fisso in €, senza reinvestire.** Al livello medio della configurazione consigliata non perde da nessuna partenza: la peggiore fa {pct(fx.partenze_rend_annuo_peggiore)} l'anno, con un calo massimo del {pct(-fx.partenze_dd_peggiore, False)}. Il motivo è che, quando il conto cresce, lo stesso rischio in € diventa una percentuale sempre più piccola: il conto si \"protegge\" da solo. Il prezzo è che cresce più piano, perché i guadagni non vengono reinvestiti. Al livello aggressivo il vantaggio sparisce: quando il conto scende sotto i 50 €, la stessa cifra in € diventa un rischio troppo alto. La versione che ricalcola il rischio ogni 6 mesi perde gran parte del vantaggio.")
+    w("")
+    w("**In pratica:** l'anti-martingala non migliora queste strategie, quindi resta la regola standard (rischio in % fissa del conto) della configurazione consigliata in [OTTIMIZZAZIONE.md](OTTIMIZZAZIONE.md). Chi vuole un conto più stabile può rischiare una cifra fissa in € al livello medio e alzarla solo di rado, per esempio quando il conto è raddoppiato. Questa regola esatta non è stata testata: ricalcolarla ogni 6 mesi ha già tolto buona parte della stabilità.")
+    w("")
+    w("> **Attenzione a un errore comune nei backtest dell'anti-martingala.** Nella prima versione di questo test il Paroli portava 50 € a oltre 2.000 € al livello medio. Il simulatore, però, dimensionava il trade ORB sull'S&P 500 conoscendo già il risultato del trade sul Nasdaq dello stesso giorno, che va quasi sempre nella stessa direzione. Corretto l'errore, il vantaggio è sparito. Se un'anti-martingala sembra miracolosa, quasi sempre usa un'informazione che nella realtà non si ha ancora.")
+    return out
 
 
 def main(repo, testo_conclusioni=None):
@@ -98,7 +124,7 @@ def main(repo, testo_conclusioni=None):
     w("| Regola (livello prudente) | Rischio medio | Rend. annuo mediano | Calo max peggiore | Rendimento / calo | Standard con rischio simile | Rend. annuo mediano | Calo max peggiore | Rendimento / calo |")
     w("|---|---|---|---|---|---|---|---|---|")
     for v in VARIANTI:
-        if v in ("standard", "fisso"):
+        if v in ("standard", "fisso", "semestrale"):
             continue
         r = R[(R.configurazione == "consigliata") & (R.rischio == "prudente") & (R.variante == v)].iloc[0]
         liv = min(LIV, key=lambda l: abs(MOLT_LIV[l] - r.moltiplicatore_medio))
@@ -107,14 +133,13 @@ def main(repo, testo_conclusioni=None):
           f"| {num(efficienza(r))} | standard {liv} ({MOLT_LIV[liv]}x) | {pct(s.partenze_rend_annuo_mediano)} "
           f"| {pct(s.partenze_dd_peggiore)} | {num(efficienza(s))} |")
     w("")
-    if testo_conclusioni:
-        righe.extend(testo_conclusioni)
+    righe.extend(testo_conclusioni or conclusioni(R, dip))
     w("")
     w("## Come riprodurre")
     w("")
     w("```")
     w("python scripts/download_data.py dati/")
-    w("python scripts/anti_martingala.py dati/ .     # 42 configurazioni x 15 percorsi")
+    w("python scripts/anti_martingala.py dati/ .     # 48 configurazioni x 15 percorsi")
     w("python scripts/report_anti_martingala.py .    # questo report")
     w("```")
     w("")

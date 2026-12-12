@@ -1,0 +1,50 @@
+{
+ "consigliata": {
+  "ORB": {
+   "trade": 1454,
+   "coppie": 1452,
+   "win_rate": 43.9,
+   "p_vince_dopo_vincita": 42.4,
+   "p_vince_dopo_perdita": 44.8,
+   "z": -0.91,
+   "rend_medio_dopo_vincita_pct": -0.002,
+   "rend_medio_dopo_perdita_pct": 0.049,
+   "autocorrelazione_rend": -0.047
+  },
+  "RSI(2)": {
+   "trade": 136,
+   "coppie": 133,
+   "win_rate": 72.8,
+   "p_vince_dopo_vincita": 72.1,
+   "p_vince_dopo_perdita": 72.4,
+   "z": -0.03,
+   "rend_medio_dopo_vincita_pct": 0.814,
+   "rend_medio_dopo_perdita_pct": 0.728,
+   "autocorrelazione_rend": -0.104
+  }
+ },
+ "precedente": {
+  "ORB Nasdaq": {
+   "trade": 738,
+   "coppie": 737,
+   "win_rate": 47.0,
+   "p_vince_dopo_vincita": 43.6,
+   "p_vince_dopo_perdita": 49.9,
+   "z": -1.69,
+   "rend_medio_dopo_vincita_pct": -0.051,
+   "rend_medio_dopo_perdita_pct": 0.233,
+   "autocorrelazione_rend": -0.058
+  },
+  "RSI(2)": {
+   "trade": 164,
+   "coppie": 161,
+   "win_rate": 73.8,
+   "p_vince_dopo_vincita": 75.0,
+   "p_vince_dopo_perdita": 66.7,
+   "z": 0.96,
+   "rend_medio_dopo_vincita_pct": 0.653,
+   "rend_medio_dopo_perdita_pct": 0.664,
+   "autocorrelazione_rend": -0.13
+  }
+ }
+}
