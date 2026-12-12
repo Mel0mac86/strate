@@ -1,0 +1,107 @@
+{
+ "vol_annua_1x_pct": 20.6,
+ "rend_medio_annuo_1x_pct": 24.0,
+ "leva_kelly_teorica": 5.7,
+ "bootstrap": [
+  {
+   "leva_x_prudente": 1,
+   "cagr_reale_pct": 24.5,
+   "cagr_mediano_pct": 24.6,
+   "cagr_medio_pct": 24.9,
+   "cagr_5pct_peggiore_pct": 7.6,
+   "prob_perdita_pct": 0.6,
+   "prob_calo_oltre_50_pct": 0.0,
+   "prob_calo_oltre_80_pct": 0.0
+  },
+  {
+   "leva_x_prudente": 2,
+   "cagr_reale_pct": 48.6,
+   "cagr_mediano_pct": 49.0,
+   "cagr_medio_pct": 50.8,
+   "cagr_5pct_peggiore_pct": 11.2,
+   "prob_perdita_pct": 1.1,
+   "prob_calo_oltre_50_pct": 2.3,
+   "prob_calo_oltre_80_pct": 0.0
+  },
+  {
+   "leva_x_prudente": 3,
+   "cagr_reale_pct": 70.4,
+   "cagr_mediano_pct": 71.3,
+   "cagr_medio_pct": 76.1,
+   "cagr_5pct_peggiore_pct": 10.6,
+   "prob_perdita_pct": 2.1,
+   "prob_calo_oltre_50_pct": 24.4,
+   "prob_calo_oltre_80_pct": 0.2
+  },
+  {
+   "leva_x_prudente": 4,
+   "cagr_reale_pct": 87.7,
+   "cagr_mediano_pct": 89.2,
+   "cagr_medio_pct": 99.1,
+   "cagr_5pct_peggiore_pct": 5.4,
+   "prob_perdita_pct": 3.6,
+   "prob_calo_oltre_50_pct": 63.5,
+   "prob_calo_oltre_80_pct": 2.0
+  },
+  {
+   "leva_x_prudente": 5,
+   "cagr_reale_pct": 98.8,
+   "cagr_mediano_pct": 100.5,
+   "cagr_medio_pct": 117.9,
+   "cagr_5pct_peggiore_pct": -3.6,
+   "prob_perdita_pct": 6.1,
+   "prob_calo_oltre_50_pct": 90.5,
+   "prob_calo_oltre_80_pct": 9.8
+  },
+  {
+   "leva_x_prudente": 6,
+   "cagr_reale_pct": 102.3,
+   "cagr_mediano_pct": 104.1,
+   "cagr_medio_pct": 130.8,
+   "cagr_5pct_peggiore_pct": -14.8,
+   "prob_perdita_pct": 9.4,
+   "prob_calo_oltre_50_pct": 98.7,
+   "prob_calo_oltre_80_pct": 26.2
+  },
+  {
+   "leva_x_prudente": 8,
+   "cagr_reale_pct": 85.4,
+   "cagr_mediano_pct": 88.6,
+   "cagr_medio_pct": 134.8,
+   "cagr_5pct_peggiore_pct": -41.7,
+   "prob_perdita_pct": 19.0,
+   "prob_calo_oltre_50_pct": 100.0,
+   "prob_calo_oltre_80_pct": 68.8
+  },
+  {
+   "leva_x_prudente": 10,
+   "cagr_reale_pct": 43.4,
+   "cagr_mediano_pct": 45.9,
+   "cagr_medio_pct": 108.2,
+   "cagr_5pct_peggiore_pct": -66.5,
+   "prob_perdita_pct": 33.9,
+   "prob_calo_oltre_50_pct": 100.0,
+   "prob_calo_oltre_80_pct": 93.8
+  },
+  {
+   "leva_x_prudente": 12,
+   "cagr_reale_pct": -8.6,
+   "cagr_mediano_pct": -7.0,
+   "cagr_medio_pct": 58.9,
+   "cagr_5pct_peggiore_pct": -84.5,
+   "prob_perdita_pct": 52.2,
+   "prob_calo_oltre_50_pct": 100.0,
+   "prob_calo_oltre_80_pct": 99.5
+  },
+  {
+   "leva_x_prudente": 15,
+   "cagr_reale_pct": -72.0,
+   "cagr_mediano_pct": -70.5,
+   "cagr_medio_pct": -26.2,
+   "cagr_5pct_peggiore_pct": -97.5,
+   "prob_perdita_pct": 81.6,
+   "prob_calo_oltre_50_pct": 100.0,
+   "prob_calo_oltre_80_pct": 100.0
+  }
+ ]
+}

@@ -16,5 +16,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Tabella delle metriche: [TABELLA_METRICHE.md](TABELLA_METRICHE.md)**: tutte le 14 regole di gestione del rischio con le stesse metriche, anche in Excel (`risultati/tabella_metriche.xlsx`).
 
+**Massimizzare il CAGR: [MASSIMIZZA_CAGR.md](MASSIMIZZA_CAGR.md)**: 25 varianti fra livello di rischio, pesi, rischio a gradini e volatilità obiettivo, con un bootstrap da 5.000 scenari.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
