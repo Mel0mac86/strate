@@ -1,5 +1,6 @@
 """Metriche complete (conto, trade, mese per mese) delle configurazioni principali sul conto da 50 EUR.
-Scrive METRICHE.md e risultati/metriche*.csv. Uso: python scripts/metriche.py <cartella_dati> <cartella_repo>"""
+Scrive METRICHE.md e risultati/metriche*.csv. Uso: python scripts/metriche.py <cartella_dati> <cartella_repo> [data_inizio AAAA-MM-GG]
+Con data_inizio scrive METRICHE_DAL_<data>.md e risultati/metriche_dal_<data>*.csv (conto nuovo da 50 EUR da quella data)."""
 import json, os, sys
 import numpy as np
 import pandas as pd
@@ -89,7 +90,7 @@ def tabella(cols, righe):
     return "\n".join(out)
 
 
-def main(data, repo):
+def main(data, repo, inizio=None):
     D, V = C.costruisci(data)
     base = {s: next(iter(v.values())) for s, v in V.items()}
     R = C.RISCHIO_BASE
@@ -106,10 +107,12 @@ def main(data, repo):
         "Unite: tutte e 4, rischi sommati": combo(tutte),
         "Unite: tutte e 4, rischio totale uguale": combo(tutte, tar[" + ".join(C.NOMI[s] for s in tutte)]),
     }
-    C.INIZIO = pd.Timestamp(C.B.PERIODO[0])
+    C.INIZIO = pd.Timestamp(inizio or C.B.PERIODO[0])
+    suff = f"_dal_{C.INIZIO.date()}" if inizio else ""
+    periodo = f"Periodo dal {C.INIZIO:%d/%m/%Y} al {C.FINE:%d/%m/%Y}, conto nuovo da 50 € aperto il primo giorno."
     md = ["# Metriche complete: conto da 50 €, broker con micro-lotti",
           "",
-          "Periodo dall'11/12/2023 al 10/12/2026. Prezzi OANDA, spread, slippage, swap, lotti minimi e margine ESMA reali,",
+          periodo + " Prezzi OANDA, spread, slippage, swap, lotti minimi e margine ESMA reali,",
           "come in [CONTO_50_EURO.md](CONTO_50_EURO.md). Ogni profitto o perdita è **netto** di tutti i costi.",
           "Sharpe e Sortino sono calcolati sui rendimenti giornalieri, senza sottrarre il tasso privo di rischio.",
           "Un trade ancora aperto alla fine del test è valutato al prezzo di chiusura del 10/12/2026.",
@@ -170,10 +173,10 @@ def main(data, repo):
            "- **Expectancy**: guadagno medio per trade.",
            "- **Rapporto vincita/perdita**: vincita media divisa per perdita media.",
            "- **Trade saltati**: trade non eseguiti perché sotto il lotto minimo o senza margine sufficiente.", ""]
-    open(f"{repo}/METRICHE.md", "w").write("\n".join(md))
-    pd.DataFrame(tutte_righe).to_csv(f"{repo}/risultati/metriche.csv", index=False)
-    trade_cons.to_csv(f"{repo}/risultati/metriche_trade_configurazione_consigliata.csv", index=False)
+    open(f"{repo}/METRICHE{suff.upper()}.md", "w").write("\n".join(md))
+    pd.DataFrame(tutte_righe).to_csv(f"{repo}/risultati/metriche{suff}.csv", index=False)
+    trade_cons.to_csv(f"{repo}/risultati/metriche{suff}_trade_configurazione_consigliata.csv", index=False)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

@@ -1,0 +1,25 @@
+strategia,rischio,50€ finale,50€ rend%,50€ maxDD%,50€ saltati,5000€ finale,5000€ rend%,5000€ maxDD%,5000€ saltati
+RSI(2) indici,Prudente,58.31,16.6,-2.4,57,6244.48,24.9,-7.5,0
+RSI(2) indici,Medio,60.95,21.9,-11.5,46,7708.23,54.2,-15.4,0
+RSI(2) indici,Aggressivo,79.98,60.0,-43.7,17,11386.69,127.7,-29.8,0
+ORB Nasdaq,Prudente,47.22,-5.6,-17.0,182,4734.13,-5.3,-17.0,0
+ORB Nasdaq,Medio,26.26,-47.5,-60.7,62,4387.03,-12.3,-31.9,0
+ORB Nasdaq,Aggressivo,34.88,-30.2,-53.5,6,3634.1,-27.3,-54.8,0
+ORB + TP 1R,Prudente,50.82,1.6,-10.9,181,5170.58,3.4,-13.1,0
+ORB + TP 1R,Medio,59.06,18.1,-37.9,33,5300.67,6.0,-24.9,0
+ORB + TP 1R,Aggressivo,54.88,9.8,-43.0,1,5377.65,7.6,-44.5,0
+Trend oro/argento,Prudente,54.95,9.9,-14.9,1,5128.13,2.6,-12.4,0
+Trend oro/argento,Medio,51.89,3.8,-24.8,0,5249.13,5.0,-21.8,0
+Trend oro/argento,Aggressivo,53.34,6.7,-31.8,0,5465.38,9.3,-35.3,0
+Momentum 12m,Prudente,49.3,-1.4,-3.6,9,4804.63,-3.9,-12.6,0
+Momentum 12m,Medio,46.77,-6.5,-17.7,7,4589.91,-8.2,-22.9,0
+Momentum 12m,Aggressivo,40.26,-19.5,-41.8,6,4166.25,-16.7,-40.8,0
+RSI2+ORB+Trend sommati,Prudente,50.62,1.2,-24.9,215,6018.4,20.4,-12.0,0
+RSI2+ORB+Trend sommati,Medio,32.47,-35.1,-59.3,98,7236.85,44.7,-23.1,0
+RSI2+ORB+Trend sommati,Aggressivo,85.91,71.8,-42.2,16,9528.62,90.6,-41.5,0
+Tutte 4 sommati,Prudente,47.65,-4.7,-29.3,223,5919.54,18.4,-16.8,0
+Tutte 4 sommati,Medio,27.77,-44.5,-64.5,105,6912.07,38.2,-28.1,0
+Tutte 4 sommati,Aggressivo,84.04,68.1,-49.9,25,8807.44,76.1,-47.7,1
+Tutte 4 rischio uguale,Prudente,51.12,2.2,-9.1,321,5426.41,8.5,-8.9,1
+Tutte 4 rischio uguale,Medio,43.14,-13.7,-35.8,217,5941.39,18.8,-17.8,0
+Tutte 4 rischio uguale,Aggressivo,28.39,-43.2,-63.9,97,7039.17,40.8,-30.3,0
