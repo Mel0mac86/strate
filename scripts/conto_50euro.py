@@ -107,6 +107,22 @@ class Conto:
         if self.anti:
             if self.anti["tipo"] == "fisso":
                 rischio_eur = it["rischio"] * self.mult * self.capitale
+            elif self.anti["tipo"] == "gradini":
+                # rischio fisso in euro, ricalcolato solo quando il conto raddoppia (o si dimezza) rispetto al riferimento
+                if equity >= self.cap_rif * self.anti["su"] or equity <= self.cap_rif * self.anti["giu"]:
+                    self.cap_rif = equity
+                rischio_eur = it["rischio"] * self.mult * self.cap_rif
+            elif self.anti["tipo"] == "volatilita":
+                # rischio in % del conto, scalato per (volatilita' obiettivo / volatilita' realizzata del conto)
+                e = self.eq_storia[-(self.anti["n"] + 1):]
+                m_a = 1.0
+                if len(e) > self.anti["n"]:
+                    r = np.diff(e) / np.maximum(e[:-1], 1e-9)
+                    vol = float(np.std(r)) * math.sqrt(252)
+                    if vol > 0:
+                        m_a = min(max(self.anti["obiettivo"] / vol, self.anti["min"]), self.anti["max"])
+                rischio_eur *= m_a
+                m_anti *= m_a
             elif self.anti["tipo"] == "periodico":
                 # rischio fisso in euro, ricalcolato sul conto a ogni data di revisione
                 if self._rev is None:
