@@ -17,20 +17,25 @@ CORTO = {"standard": "Standard (% fissa del conto)", "classica": "Martingala cla
          "dalembert": "D'Alembert", "sul_conto": "Martingala sul conto"}
 
 
+def eff(r, liv):
+    """Rischio davvero preso in media, in multipli del rischio standard del livello prudente."""
+    return r.rischio_effettivo_medio * MOLT_LIV[liv]
+
+
 def r_(R, cfg, liv, v):
     return R[(R.configurazione == cfg) & (R.rischio == liv) & (R.variante == v)].iloc[0]
 
 
 def tabella(R, cfg, w):
-    w("| Livello | Regola | Capitale finale | Calo max | Rischio medio usato | Rischio massimo usato | Rend. annuo mediano (13 partenze) "
+    w("| Livello | Regola | Capitale finale | Calo max | Moltiplicatore medio chiesto | Moltiplicatore massimo chiesto | Rischio effettivo medio | Rend. annuo mediano (13 partenze) "
       "| Partenza peggiore | Partenze in perdita | Calo max peggiore | Rendimento / calo | Partenze con chiusura forzata | Ultimo anno |")
-    w("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    w("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for liv in LIV:
         for v in VARIANTI:
             r = r_(R, cfg, liv, v)
             nome = f"**{CORTO[v]}**" if v == "standard" else CORTO[v]
             w(f"| {liv} | {nome} | {eur(r.capitale_finale)} | {pct(r.max_dd_pct)} | {num(r.moltiplicatore_medio)}x "
-              f"| {num(r.moltiplicatore_max, 0)}x | {pct(r.partenze_rend_annuo_mediano)} | {pct(r.partenze_rend_annuo_peggiore)} "
+              f"| {num(r.moltiplicatore_max, 0)}x | {num(eff(r, liv))}x | {pct(r.partenze_rend_annuo_mediano)} | {pct(r.partenze_rend_annuo_peggiore)} "
               f"| {int(r.partenze_in_perdita)}/13 | {pct(r.partenze_dd_peggiore)} | {num(efficienza(r))} "
               f"| {int(r.partenze_con_chiusura_forzata)}/13 | {eur(r.ultimo_anno_capitale_finale)} ({pct(r.ultimo_anno_rend_pct)}) |")
 
@@ -76,25 +81,28 @@ def main(repo, conclusioni=None):
     w("")
     tabella(R, "consigliata", w)
     w("")
-    w("\"Rischio medio usato\" e \"Rischio massimo usato\" sono il moltiplicatore richiesto dalla regola sui trade eseguiti. Il rischio massimo è quello richiesto: se il margine non bastava, la posizione è stata ridotta. \"Rendimento / calo\" è il rendimento annuo mediano diviso per il calo massimo peggiore.")
+    w("Il **moltiplicatore chiesto** è quello voluto dalla regola. Il **rischio effettivo medio** è il rischio davvero preso, in multipli del rischio standard del livello prudente: tiene conto del lotto minimo e del margine, che spesso riducono la posizione voluta. \"Rendimento / calo\" è il rendimento annuo mediano diviso per il calo massimo peggiore.")
     w("")
     w("## 3. Configurazione precedente: RSI(2) + ORB + Trend oro/argento")
     w("")
     tabella(R, "precedente", w)
     w("")
-    w("## 4. Confronto a parità di rischio (livello prudente, configurazione consigliata)")
+    w("## 4. Confronto a parità di rischio effettivo")
     w("")
-    w("| Regola | Rischio medio | Rend. annuo mediano | Calo max peggiore | Rendimento / calo | Standard con rischio simile | Rend. annuo mediano | Calo max peggiore | Rendimento / calo |")
-    w("|---|---|---|---|---|---|---|---|---|")
-    for v in VARIANTI:
-        if v == "standard":
-            continue
-        r = r_(R, "consigliata", "prudente", v)
-        liv = min(LIV, key=lambda l: abs(MOLT_LIV[l] - r.moltiplicatore_medio))
-        s = r_(R, "consigliata", liv, "standard")
-        w(f"| {CORTO[v]} | {num(r.moltiplicatore_medio)}x | {pct(r.partenze_rend_annuo_mediano)} | {pct(r.partenze_dd_peggiore)} "
-          f"| {num(efficienza(r))} | standard {liv} ({MOLT_LIV[liv]}x) | {pct(s.partenze_rend_annuo_mediano)} "
-          f"| {pct(s.partenze_dd_peggiore)} | {num(efficienza(s))} |")
+    w("Una regola che rischia di più guadagna di più quasi per forza. Per ogni martingala c'è la regola standard con il rischio effettivo medio più vicino, nella stessa configurazione:")
+    w("")
+    w("| Configurazione | Regola | Livello | Rischio effettivo | Rend. annuo mediano | Calo max peggiore | Chiusure forzate | Standard più vicino | Rischio effettivo | Rend. annuo mediano | Calo max peggiore | Chiusure forzate |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for cfg in ("consigliata", "precedente"):
+        for v in VARIANTI:
+            if v in ("standard", "sul_conto"):
+                continue
+            r = r_(R, cfg, "prudente", v)
+            liv = min(LIV, key=lambda l: abs(eff(r_(R, cfg, l, "standard"), l) - eff(r, "prudente")))
+            s = r_(R, cfg, liv, "standard")
+            w(f"| {cfg} | {CORTO[v]} | prudente | {num(eff(r, 'prudente'))}x | {pct(r.partenze_rend_annuo_mediano)} | {pct(r.partenze_dd_peggiore)} "
+              f"| {int(r.partenze_con_chiusura_forzata)}/13 | standard {liv} | {num(eff(s, liv))}x | {pct(s.partenze_rend_annuo_mediano)} "
+              f"| {pct(s.partenze_dd_peggiore)} | {int(s.partenze_con_chiusura_forzata)}/13 |")
     w("")
     righe.extend(conclusioni(R, dip) if conclusioni else [])
     w("")

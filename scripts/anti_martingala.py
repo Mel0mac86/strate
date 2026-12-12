@@ -110,7 +110,8 @@ def main(data, repo, varianti=None, prefisso="anti_martingala"):
                      "trade": conto.stat["eseguiti"], "saltati_minimo": conto.stat["saltati_minimo"],
                      "chiusure_forzate": conto.stat["chiusure_forzate"],
                      "moltiplicatore_medio": round(float(np.mean(conto.molt_usati)), 2) if conto.molt_usati else 1.0,
-                     "moltiplicatore_max": round(float(np.max(conto.molt_usati)), 2) if conto.molt_usati else 1.0}
+                     "moltiplicatore_max": round(float(np.max(conto.molt_usati)), 2) if conto.molt_usati else 1.0,
+                     "rischio_effettivo_medio": round(float(np.mean(conto.rischio_eff)), 2) if conto.rischio_eff else 0.0}
                 if v == "standard" and liv == "medio":
                     dip[cfg] = {nomi_strat[k]: x for k, x in serie(conto.trades).items()}
                 cagr, dds, cf = [], [], 0
@@ -126,7 +127,7 @@ def main(data, repo, varianti=None, prefisso="anti_martingala"):
                           "ultimo_anno_rend_pct": round((ult.iloc[-1] / 50 - 1) * 100, 1)})
                 righe.append(r)
                 curve[f"{cfg} | {liv} | {v}"] = eq
-                print("ok", cfg, liv, v, mm["capitale_finale"], r["partenze_rend_annuo_mediano"], r["partenze_dd_peggiore"], r["moltiplicatore_medio"], flush=True)
+                print("ok", cfg, liv, v, mm["capitale_finale"], r["partenze_rend_annuo_mediano"], r["partenze_dd_peggiore"], r["moltiplicatore_medio"], r["rischio_effettivo_medio"], flush=True)
     R = pd.DataFrame(righe)
     R.to_csv(f"{repo}/risultati/{prefisso}.csv", index=False)
     pd.DataFrame(curve).to_csv(f"{repo}/risultati/{prefisso}_curve.csv.gz")

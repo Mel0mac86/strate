@@ -85,7 +85,7 @@ class Conto:
         self.freno, self.picco = None, capitale
         # dimensionamento anti-martingala (opzionale), vedi anti_molt(); None = rischio fisso in % del conto
         self.anti, self.stato_anti, self.eq_storia, self.molt_usati, self._differiti = None, {}, [], [], None
-        self._rev, self.cap_rif = None, capitale
+        self._rev, self.cap_rif, self.rischio_eff = None, capitale, []
         idx = sorted(set().union(*[d.index for d in D.values()]))
         c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
         fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
@@ -135,6 +135,8 @@ class Conto:
         self.stat["eseguiti"] += 1
         self.stat["forzati_minimo"] += forzato
         self.molt_usati.append(m_anti)
+        # rischio davvero preso rispetto a quello standard del livello (include lotto minimo e limite di margine)
+        self.rischio_eff.append(u * it["base"] * fx / (it["rischio"] * self.mult * equity))
         return u
 
     def anti_molt(self, strat, equity):
