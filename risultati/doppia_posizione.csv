@@ -1,0 +1,16 @@
+gruppo,variante,rischio_max_per_segnale,capitale_finale,rend_annuo_pct,max_dd_pct,sharpe,segnali,seconde_posizioni,trade_eseguiti,saltati_minimo,saltati_margine,chiusure_forzate,rischio_effettivo_per_segnale,posizioni_al_lotto_minimo_pct,orb_r_medio_per_segnale,rsi2_atr_medio_per_segnale,vincenti_pct,partenze_rend_annuo_mediano,partenze_rend_annuo_peggiore,partenze_in_perdita,partenze_dd_peggiore,partenze_con_chiusura_forzata,ultimo_anno_rend_pct
+Riferimento,1 posizione da 4x (standard),4x,372.13,95.3,-48.7,1.2,1619,0,1615,2,2,0,3.57,6.4,0.09,0.409,46.3,92.9,25.3,0,-70.9,0,65.9
+A. Due posizioni uguali,2 × 4x,8x,273.27,76.2,-83.6,1.07,1619,1619,2947,2,286,1,6.56,4.9,0.179,0.818,46.9,76.2,-62.3,6,-93.6,10,-23.9
+A. Due posizioni uguali,2 × 3x,6x,521.73,118.6,-67.9,1.18,1619,1619,3084,4,150,0,5.32,9.9,0.135,0.614,46.5,101.2,-22.3,1,-81.2,2,106.2
+A. Due posizioni uguali,2 × 2x,4x,470.73,111.3,-43.1,1.22,1619,1619,3148,34,56,0,3.9,17.9,0.09,0.409,46.5,96.4,-17.0,2,-79.5,2,34.8
+A. Due posizioni uguali,2 × 4x solo sull'ORB,"8x ORB, 4x RSI(2)",336.93,89.0,-58.2,1.07,1619,1474,3015,0,78,0,6.55,5.8,0.179,0.409,45.6,80.6,-30.1,1,-79.9,0,21.6
+A. Due posizioni uguali,2 × 4x solo su RSI(2),"8x RSI(2), 4x ORB",31.65,-14.1,-95.6,0.43,1619,145,1193,482,89,2,4.31,24.2,0.09,0.818,47.2,-17.9,-36.0,12,-95.6,12,-47.9
+B. Uscita divisa,"2 × 2x, la 2ª chiude a +0,5 ATR / +1R",4x,249.86,71.0,-51.7,1.04,1619,1619,3170,46,22,0,4.08,27.3,0.077,0.284,50.7,48.3,-33.4,3,-94.0,3,9.5
+B. Uscita divisa,"2 × 2x, la 2ª chiude a +1 ATR / +2R",4x,263.82,74.2,-49.1,1.04,1619,1619,3145,44,49,0,4.01,23.6,0.077,0.377,46.9,29.8,-27.8,2,-79.6,2,2.2
+B. Uscita divisa,"2 × 4x, la 2ª chiude a +0,5 ATR / +1R",8x,227.23,65.7,-88.6,1.0,1619,1619,2940,14,281,1,7.0,15.3,0.154,0.568,50.8,65.7,-29.8,4,-92.3,8,9.7
+B. Uscita divisa,"2 × 4x, la 2ª chiude a +0,5 ATR / +1R, poi stop a pareggio (ORB)",8x,28.85,-16.8,-96.3,0.47,1619,1619,2112,904,219,2,7.43,26.3,0.155,0.568,47.3,-16.8,-28.7,7,-96.3,8,-25.9
+C. Piramide,"4x + 2ª da 4x se in guadagno (ORB a +0,5R)",8x,240.07,68.8,-60.9,0.96,1619,1033,2519,9,124,0,5.71,11.6,0.121,0.533,47.2,65.1,-44.4,5,-87.6,1,-24.6
+C. Piramide,"4x + 2ª da 4x se in guadagno (ORB a +1R, stop a pareggio)",8x,104.79,28.0,-75.0,0.72,1619,675,2163,22,109,0,5.32,21.8,0.091,0.533,41.5,-16.3,-31.9,7,-82.3,4,-37.1
+C. Piramide,"2x + 2ª da 2x se in guadagno (ORB a +0,5R)",4x,224.96,65.1,-39.6,1.03,1619,1033,2598,45,9,0,3.42,28.9,0.06,0.267,47.3,33.9,-9.7,3,-64.9,0,-4.0
+D. Media,"4x + 2ª da 4x se in perdita (ORB a −0,5R)",8x,216.44,63.0,-86.1,0.96,1619,1044,2505,16,141,1,5.68,11.6,0.115,0.66,42.5,71.3,-44.2,4,-95.1,7,-45.0
+D. Media,"2x + 2ª da 2x se in perdita (ORB a −0,5R)",4x,279.9,77.6,-49.9,1.11,1619,1044,2622,28,13,0,3.36,27.0,0.058,0.33,41.9,49.1,-34.0,3,-83.9,3,9.9

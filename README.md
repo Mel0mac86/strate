@@ -18,5 +18,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Massimizzare il CAGR: [MASSIMIZZA_CAGR.md](MASSIMIZZA_CAGR.md)**: 25 varianti fra livello di rischio, pesi, rischio a gradini e volatilità obiettivo, con un bootstrap da 5.000 scenari.
 
+**Aprire ogni operazione due volte: [DOPPIA_POSIZIONE.md](DOPPIA_POSIZIONE.md)**: 15 varianti al livello del CAGR massimo (4x): due posizioni uguali, uscita divisa, piramide e media.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
