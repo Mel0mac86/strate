@@ -28,5 +28,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Da 50 € a 100 €, poi capitale di rischio del 10%: [DETTAGLIO_SOGLIA_10.md](DETTAGLIO_SOGLIA_10.md)**: tre letture del 10% (del conto a trade, 10 € fissi, 10% come margine), passo per passo e da 14 date di partenza.
 
+**Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), con le istruzioni per installarlo.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
