@@ -22,5 +22,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Unire più strategie: [COMBINAZIONI.md](COMBINAZIONI.md)**: tutte le 15 combinazioni di RSI(2), ORB, Trend e Momentum, ognuna a 6 livelli di rischio.
 
+**Rischio che cambia con il conto: [RISCHIO_CRESCENTE.md](RISCHIO_CRESCENTE.md)**: percentuale di rischio che sale (o scende) quando il conto supera 100, 200 e 400 €, sul conto da 50 € e in 5.000 scenari.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script

@@ -161,8 +161,16 @@ class Conto:
         dalembert: m - passo dopo una vincita, m + passo dopo una perdita, m in [min, max]
         paroli: raddoppia dopo ogni vincita, torna a 1 dopo `passi` vincite di fila o dopo una perdita
         equity: `sopra` se il conto e' sopra la sua media degli ultimi n giorni, altrimenti `sotto`
+        conto: moltiplicatore che cambia a scalini con la crescita del conto rispetto al capitale iniziale
         Lo stato e' tenuto separato per ogni strategia (chiave `strat`)."""
         a = self.anti
+        if a["tipo"] == "conto":
+            # moltiplicatore legato alla crescita del conto: scalini = [(multiplo del capitale iniziale, moltiplicatore), ...]
+            m = a["scalini"][0][1]
+            for soglia, v in a["scalini"]:
+                if equity >= soglia * self.capitale:
+                    m = v
+            return m
         if a["tipo"] == "equity":
             e = self.eq_storia
             if len(e) < a["n"]:
