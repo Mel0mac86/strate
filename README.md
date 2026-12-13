@@ -20,5 +20,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Aprire ogni operazione due volte: [DOPPIA_POSIZIONE.md](DOPPIA_POSIZIONE.md)**: 15 varianti al livello del CAGR massimo (4x): due posizioni uguali, uscita divisa, piramide e media.
 
+**Unire più strategie: [COMBINAZIONI.md](COMBINAZIONI.md)**: tutte le 15 combinazioni di RSI(2), ORB, Trend e Momentum, ognuna a 6 livelli di rischio.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script
