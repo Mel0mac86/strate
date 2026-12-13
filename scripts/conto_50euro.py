@@ -86,6 +86,7 @@ class Conto:
         # dimensionamento anti-martingala (opzionale), vedi anti_molt(); None = rischio fisso in % del conto
         self.anti, self.stato_anti, self.eq_storia, self.molt_usati, self._differiti = None, {}, [], [], None
         self._rev, self.cap_rif, self.rischio_eff = None, capitale, []
+        self._soglia, self.data_soglia, self.rischio_pct = None, None, []
         idx = sorted(set().union(*[d.index for d in D.values()]))
         c = {s: D[s].close.reindex(idx).ffill().bfill() for s in ("EURUSD", "GBPUSD", "USDJPY")}
         fx = {"USD": 1 / c["EURUSD"], "EUR": c["EURUSD"] * 0 + 1, "GBP": c["GBPUSD"] / c["EURUSD"],
@@ -123,6 +124,13 @@ class Conto:
                         m_a = min(max(self.anti["obiettivo"] / vol, self.anti["min"]), self.anti["max"])
                 rischio_eur *= m_a
                 m_anti *= m_a
+            elif self.anti["tipo"] == "soglia":
+                # regola normale finche' il conto non arriva a `soglia` volte il capitale iniziale; da li' in poi ogni
+                # trade rischia `pct` del conto attuale (modo "conto") o del conto al momento della soglia (modo "fisso")
+                if self._soglia is None and equity >= self.anti["soglia"] * self.capitale:
+                    self._soglia, self.data_soglia = equity, g
+                if self._soglia is not None:
+                    rischio_eur = self.anti["pct"] * (equity if self.anti["modo"] == "conto" else self._soglia)
             elif self.anti["tipo"] == "periodico":
                 # rischio fisso in euro, ricalcolato sul conto a ogni data di revisione
                 if self._rev is None:
@@ -153,6 +161,7 @@ class Conto:
         self.molt_usati.append(m_anti)
         # rischio davvero preso rispetto a quello standard del livello (include lotto minimo e limite di margine)
         self.rischio_eff.append(u * it["base"] * fx / (it["rischio"] * self.mult * equity))
+        self.rischio_pct.append((g, it["strat"], u * it["base"] * fx / equity))  # rischio davvero preso, in % del conto
         return u
 
     def anti_molt(self, strat, equity):
