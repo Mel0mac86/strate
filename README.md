@@ -26,5 +26,7 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Rischio fisso del 10% dopo una soglia: [SOGLIA_RISCHIO_FISSO.md](SOGLIA_RISCHIO_FISSO.md)**: regola normale a 4x fino a 100, 150, 250 o 500 €, poi 10% a trade (del conto o fisso in euro), con 5% e 2% per confronto.
 
+**Da 50 € a 100 €, poi capitale di rischio del 10%: [DETTAGLIO_SOGLIA_10.md](DETTAGLIO_SOGLIA_10.md)**: tre letture del 10% (del conto a trade, 10 € fissi, 10% come margine), passo per passo e da 14 date di partenza.
+
 - `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
 - `risultati/`: tabelle CSV/JSON generate dagli script

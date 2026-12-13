@@ -126,11 +126,16 @@ class Conto:
                 m_anti *= m_a
             elif self.anti["tipo"] == "soglia":
                 # regola normale finche' il conto non arriva a `soglia` volte il capitale iniziale; da li' in poi ogni
-                # trade rischia `pct` del conto attuale (modo "conto") o del conto al momento della soglia (modo "fisso")
+                # trade rischia `pct` del conto attuale (modo "conto") o del conto al momento della soglia (modo "fisso"),
+                # oppure impegna come margine `pct` del conto attuale (modo "margine")
                 if self._soglia is None and equity >= self.anti["soglia"] * self.capitale:
                     self._soglia, self.data_soglia = equity, g
                 if self._soglia is not None:
-                    rischio_eur = self.anti["pct"] * (equity if self.anti["modo"] == "conto" else self._soglia)
+                    if self.anti["modo"] == "margine":
+                        # la posizione impegna come margine `pct` del conto: rischio = unita' x distanza di rischio
+                        rischio_eur = self.anti["pct"] * equity * it["base"] / (it["px_in"] * MARGINE[sym])
+                    else:
+                        rischio_eur = self.anti["pct"] * (equity if self.anti["modo"] == "conto" else self._soglia)
             elif self.anti["tipo"] == "periodico":
                 # rischio fisso in euro, ricalcolato sul conto a ogni data di revisione
                 if self._rev is None:
