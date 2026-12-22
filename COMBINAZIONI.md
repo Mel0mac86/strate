@@ -1,5 +1,9 @@
 # Unire più strategie: si ottimizza il CAGR?
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Strategie:** le 4 famiglie dei report precedenti, cioè RSI(2) sugli indici, ORB su Nasdaq e S&P 500, Trend Donchian su oro e argento e Momentum su 14 CFD. Sono scelte con il walk-forward a parametri fissi della configurazione consigliata ([OTTIMIZZAZIONE.md](OTTIMIZZAZIONE.md)). **Combinazioni:** tutte le 15 possibili, ognuna a 6 livelli di rischio, da 1x a 6x il livello prudente. **Conto:** 50 € iniziali, micro-lotti, costi, swap, lotti minimi, margine ESMA e chiusura forzata reali. **Periodo:** dall'11/12/2023 al 10/12/2026, più 13 date di partenza (ogni 2 mesi da dicembre 2023 a dicembre 2025) e l'ultimo anno.
 
 > Non è una consulenza finanziaria: sono risultati passati di un backtest.

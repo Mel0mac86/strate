@@ -1,0 +1,148 @@
+{
+  "1. RSI(2) mean reversion su indici": {
+    "strumenti": [
+      "SPX500",
+      "NAS100",
+      "US30",
+      "DE30",
+      "UK100",
+      "JP225"
+    ],
+    "capitale_finale_eur": 15431.34590009419,
+    "guadagno_netto_eur": 5431.345900094189,
+    "guadagno_lordo_costi_eur": 7446.482223186604,
+    "rend_annuo_composto": 0.15569779141118656,
+    "max_drawdown": -0.17321996273176976,
+    "sharpe": 1.01380972283886,
+    "rend_per_anno": {
+      "2023": 0.0,
+      "2024": 0.15838751739271872,
+      "2025": 0.08753934870125724,
+      "2026": 0.22491219376214988
+    },
+    "n_trade": 189,
+    "win_rate": 0.7301587301587301,
+    "profit_factor": 2.1516357556853194,
+    "fattore_scala": 9.014417305848928,
+    "rischio_equivalente": "0.75% del capitale per 1 ATR(20) per strumento",
+    "leva_media": 1.276193513028494,
+    "leva_max": 4.0488870859730115,
+    "contributo_strumenti_eur": {
+      "SPX500": 1914.565799833412,
+      "NAS100": 628.8598526918964,
+      "US30": 566.6153821852627,
+      "DE30": 398.14873515408243,
+      "UK100": -70.89693305827205,
+      "JP225": 1406.3579299938244
+    }
+  },
+  "2. Opening Range Breakout 30m Nasdaq 100": {
+    "strumenti": [
+      "NAS100"
+    ],
+    "capitale_finale_eur": 14364.681596929919,
+    "guadagno_netto_eur": 4364.681596929919,
+    "guadagno_lordo_costi_eur": 6789.981735818223,
+    "rend_annuo_composto": 0.12841256560938286,
+    "max_drawdown": -0.17105636728972573,
+    "sharpe": 0.8583187816563358,
+    "rend_per_anno": {
+      "2023": 0.022478275308384088,
+      "2024": 0.3354889537402923,
+      "2025": 0.11433625961645832,
+      "2026": -0.05597096430561188
+    },
+    "n_trade": 741,
+    "win_rate": 0.4682860998650472,
+    "profit_factor": 1.1566506244798642,
+    "fattore_scala": 1.574363520206622,
+    "rischio_equivalente": "0.79% del capitale fra entrata e stop",
+    "leva_media": 1.5476405465365353,
+    "leva_max": 4.478641567063061,
+    "contributo_strumenti_eur": {
+      "NAS100": 4364.681596929918
+    }
+  },
+  "3. Trend following Donchian 55/20 su oro e argento": {
+    "strumenti": [
+      "XAUUSD",
+      "XAGUSD"
+    ],
+    "capitale_finale_eur": 13760.85165115845,
+    "guadagno_netto_eur": 3760.8516511584494,
+    "guadagno_lordo_costi_eur": 4714.804577469027,
+    "rend_annuo_composto": 0.11236357322364454,
+    "max_drawdown": -0.22406955121453453,
+    "sharpe": 0.7699383340917237,
+    "rend_per_anno": {
+      "2023": 0.01604404767753831,
+      "2024": 0.029649615223067416,
+      "2025": 0.2974512491116643,
+      "2026": 0.013799953544947563
+    },
+    "n_trade": 11,
+    "win_rate": 0.6363636363636364,
+    "profit_factor": 6.927800211167142,
+    "fattore_scala": 1.6311100131434941,
+    "rischio_equivalente": "0.41% del capitale per 1 ATR(20) per strumento",
+    "leva_media": 0.3198079077489499,
+    "leva_max": 0.6264016473447682,
+    "contributo_strumenti_eur": {
+      "XAUUSD": 2135.8930238354355,
+      "XAGUSD": 1495.9773904384722
+    }
+  },
+  "4. Momentum 12 mesi multi-asset (solo long)": {
+    "strumenti": [
+      "SPX500",
+      "NAS100",
+      "US30",
+      "DE30",
+      "UK100",
+      "JP225",
+      "XAUUSD",
+      "XAGUSD",
+      "WTICO",
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "AUDUSD",
+      "BTCUSD"
+    ],
+    "capitale_finale_eur": 12028.925593839333,
+    "guadagno_netto_eur": 2028.9255938393326,
+    "guadagno_lordo_costi_eur": 4907.520033935509,
+    "rend_annuo_composto": 0.0635565734142618,
+    "max_drawdown": -0.17842172273686163,
+    "sharpe": 0.47291629889272013,
+    "rend_per_anno": {
+      "2023": 0.01688406457190017,
+      "2024": 0.07248763440816752,
+      "2025": 0.18652726332061964,
+      "2026": -0.07042297423010291
+    },
+    "n_trade": 25,
+    "win_rate": 0.36,
+    "profit_factor": 2.004974094873859,
+    "fattore_scala": 2.9791510818754476,
+    "rischio_equivalente": "0.11% del capitale per 1 ATR(20) per strumento",
+    "leva_media": 1.0085961575678453,
+    "leva_max": 1.5041099266800142,
+    "contributo_strumenti_eur": {
+      "SPX500": 317.4040944275802,
+      "NAS100": 272.0591904659475,
+      "US30": 155.79364217497948,
+      "DE30": 404.5166493915753,
+      "UK100": 155.37592307438564,
+      "JP225": 236.0225301087038,
+      "XAUUSD": 446.470397706078,
+      "XAGUSD": 168.11244240362956,
+      "WTICO": 35.93047019665008,
+      "EURUSD": -150.49446289112757,
+      "GBPUSD": -134.3133015977316,
+      "USDJPY": 117.11887906205254,
+      "AUDUSD": -13.413419938870241,
+      "BTCUSD": 138.391153256745
+    }
+  }
+}

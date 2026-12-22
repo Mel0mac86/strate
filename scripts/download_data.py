@@ -1,7 +1,11 @@
 """Scarica lo storico OANDA (prezzi CFD reali) dai dataset pubblici bunqi/OANDA_* su Hugging Face.
 Uso: python scripts/download_data.py <cartella_dati>
+
+Giornaliere: tutto lo storico (dal 2002-2003 per indici e valute). A 5 minuti: dal 2023, e per Nasdaq e S&P 500 dal 2003
+(servono a verifica_storica.py). In tutto circa 900 file.
 """
-import json, os, sys, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 
 REPOS = {
@@ -14,26 +18,53 @@ REPOS = {
     "USDJPY": "OANDA_USDJPY_USDJPY", "AUDUSD": "OANDA_AUDUSD_AUDUSD",
     "BTCUSD": "OANDA_BTCUSD_Bitcoin",
 }
-INTRADAY = ["SPX500", "NAS100", "US30", "DE30", "XAUUSD", "EURUSD", "GBPUSD"]
+INTRADAY = ["SPX500", "NAS100", "US30", "DE30", "JP225", "XAUUSD", "EURUSD", "GBPUSD"]
+INTRADAY_STORICO = ["SPX500", "NAS100"]
 BASE = "https://huggingface.co"
 
+
+def leggi(url, tentativi=6):
+    """Scarica un URL riprovando se il server chiede di rallentare (429) o la connessione cade."""
+    for i in range(tentativi):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or i == tentativi - 1:
+                raise
+            attesa = e.headers.get("Retry-After") or ""
+            time.sleep(min(int(attesa) if attesa.isdigit() else 5 * 2 ** i, 120))
+        except (urllib.error.URLError, TimeoutError):
+            if i == tentativi - 1:
+                raise
+            time.sleep(5 * 2 ** i)
+
+
 def tree(repo, path):
-    with urllib.request.urlopen(f"{BASE}/api/datasets/bunqi/{repo}/tree/main/{path}") as r:
-        return [e["path"] for e in json.load(r) if e["path"].endswith(".parquet")]
+    return [e["path"] for e in json.loads(leggi(f"{BASE}/api/datasets/bunqi/{repo}/tree/main/{path}"))
+            if e["path"].endswith(".parquet")]
+
 
 def get(repo, path, out):
     dst = os.path.join(out, repo, path)
-    if os.path.exists(dst):
+    # un file si riscarica se e' stato preso prima della fine del periodo che copre (mese o decennio in corso)
+    fine = datetime.strptime(path.split("_to_")[1][:10], "%Y-%m-%d").timestamp() + 86400
+    if os.path.exists(dst) and os.path.getmtime(dst) > fine:
         return
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    urllib.request.urlretrieve(f"{BASE}/datasets/bunqi/{repo}/resolve/main/{path}", dst)
+    # si scrive in un file temporaneo: se la connessione cade non resta un parquet a meta'
+    dati = leggi(f"{BASE}/datasets/bunqi/{repo}/resolve/main/{path}")
+    with open(dst + ".tmp", "wb") as f:
+        f.write(dati)
+    os.replace(dst + ".tmp", dst)
 
 def main(out):
     jobs = []
     for sym, repo in REPOS.items():
-        jobs += [(repo, p) for p in tree(repo, "D") if "2020-01-01" in p or "2010-01-01" in p]
+        jobs += [(repo, p) for p in tree(repo, "D")]
         if sym in INTRADAY:
-            jobs += [(repo, p) for p in tree(repo, "5") if p.split("_5_")[1][:4] in ("2023", "2024", "2025", "2026")]
+            dal = "2003" if sym in INTRADAY_STORICO else "2023"
+            jobs += [(repo, p) for p in tree(repo, "5") if p.split("_5_")[1][:4] >= dal]
     with ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: get(*j, out), jobs))
     print(f"{len(jobs)} file pronti in {out}")

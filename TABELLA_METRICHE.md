@@ -1,5 +1,9 @@
 # Tabella delle metriche: tutte le regole di gestione del rischio
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Conto:** 50 € iniziali, broker con micro-lotti, costi, swap, lotti minimi e margine ESMA reali. **Periodo:** dall'11/12/2023 al 10/12/2026.
 
 Ci sono 14 regole per decidere quanto rischiare in ogni trade: quelle di [OTTIMIZZAZIONE.md](OTTIMIZZAZIONE.md), [ANTI_MARTINGALA.md](ANTI_MARTINGALA.md) e [MARTINGALA.md](MARTINGALA.md), raccolte qui con le stesse metriche di [METRICHE.md](METRICHE.md).

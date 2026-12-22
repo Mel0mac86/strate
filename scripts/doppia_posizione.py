@@ -100,7 +100,18 @@ def gambe_orb(s, regola, par):
     i = None
     for k in range(len(o)):
         if h[k] >= hi and l[k] <= lo:
-            return None
+            # entrambi i lati nella stessa barra: ingresso e stop, perdita di 1R (come in backtest._breakout).
+            # La seconda posizione, se prevista, fa la stessa fine; la piramide si assume non scattata.
+            if o[k] <= lo:
+                pos, ent, stop0 = -1, o[k], hi
+            else:
+                pos, ent, stop0 = 1, max(o[k], hi), lo
+            g1 = (ent, stop0, stop0, 1.5, 1.5)
+            if regola in ("copia", "tp"):
+                return g1, g1
+            if regola == "media":
+                return g1, (ent - pos * par["r"] * dist, stop0, stop0, 1.0, 1.5)
+            return g1, None
         if h[k] >= hi:
             i, pos, ent, stop0 = k, 1, max(o[k], hi), lo
             break

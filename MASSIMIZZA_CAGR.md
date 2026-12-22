@@ -1,5 +1,9 @@
 # Massimizzare il CAGR del conto da 50 €
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Configurazione:** quella consigliata, cioè RSI(2) + ORB con walk-forward e parametri fissi ([OTTIMIZZAZIONE.md](OTTIMIZZAZIONE.md)). **Conto:** 50 € iniziali, broker con micro-lotti, costi, swap, lotti minimi, margine ESMA e chiusura forzata reali. **Periodo:** dall'11/12/2023 al 10/12/2026.
 
 > Non è una consulenza finanziaria: sono risultati passati di un backtest. Massimizzare il CAGR vuol dire accettare cali molto profondi: leggi la sezione 2 prima di scegliere un livello.

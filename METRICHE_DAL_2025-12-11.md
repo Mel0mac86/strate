@@ -1,5 +1,9 @@
 # Metriche complete: conto da 50 €, broker con micro-lotti
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 Periodo dal 11/12/2025 al 10/12/2026, conto nuovo da 50 € aperto il primo giorno. Prezzi OANDA, spread, slippage, swap, lotti minimi e margine ESMA reali,
 come in [CONTO_50_EURO.md](CONTO_50_EURO.md). Ogni profitto o perdita è **netto** di tutti i costi.
 Sharpe e Sortino sono calcolati sui rendimenti giornalieri, senza sottrarre il tasso privo di rischio.

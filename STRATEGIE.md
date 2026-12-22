@@ -1,5 +1,9 @@
 # Le 4 strategie CFD che hanno reso di più negli ultimi 3 anni, al netto dei costi reali
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Periodo testato:** 11/12/2023 – 10/12/2026 (3 anni)
 **Dati:** prezzi storici OANDA, cioè le quotazioni reali di un broker CFD: barre giornaliere dal 2020 e barre a 5 minuti dal 2023
 **Costi inclusi:** spread, slippage e swap overnight a tassi reali (Fed, BCE, BoE, BoJ, RBA, notte per notte)

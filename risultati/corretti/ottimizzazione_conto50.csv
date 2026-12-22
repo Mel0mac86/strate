@@ -1,0 +1,61 @@
+metodo,combinazione,rischio,freno,capitale_finale,rend_annuo_pct,max_dd_pct,sharpe,trade,chiusure_forzate,partenze_rend_annuo_mediano,partenze_rend_annuo_peggiore,partenze_in_perdita,partenze_dd_peggiore,partenze_con_chiusura_forzata,ultimo_anno_capitale_finale,ultimo_anno_rend_pct
+"walk-forward, parametri ottimizzati",solo RSI(2),prudente,senza freno,55.0,3.2,-23.4,0.29,40,0,-3.9,-8.4,10,-29.2,0,47.98,-4.0
+"walk-forward, parametri ottimizzati",solo RSI(2),prudente,freno: rischio dimezzato se -20% dal picco,55.0,3.2,-23.4,0.29,40,0,-3.9,-8.4,10,-29.2,0,47.98,-4.0
+"walk-forward, parametri ottimizzati",solo RSI(2),medio,senza freno,107.93,29.3,-63.4,0.68,149,0,11.0,-34.6,6,-71.3,0,32.36,-35.3
+"walk-forward, parametri ottimizzati",solo RSI(2),medio,freno: rischio dimezzato se -20% dal picco,59.25,5.8,-48.1,0.33,81,0,-1.7,-34.6,7,-58.8,0,32.36,-35.3
+"walk-forward, parametri ottimizzati",solo RSI(2),aggressivo,senza freno,205.72,60.3,-67.7,0.96,158,0,48.8,-65.9,4,-90.9,3,72.65,45.3
+"walk-forward, parametri ottimizzati",solo RSI(2),aggressivo,freno: rischio dimezzato se -20% dal picco,153.92,45.5,-64.6,0.86,157,0,34.2,-35.8,5,-71.2,0,34.6,-30.8
+"walk-forward, parametri ottimizzati",RSI(2) + ORB,prudente,senza freno,74.48,14.2,-27.1,0.62,680,0,-5.4,-12.9,9,-30.0,0,44.1,-11.8
+"walk-forward, parametri ottimizzati",RSI(2) + ORB,prudente,freno: rischio dimezzato se -20% dal picco,66.17,9.8,-27.0,0.5,616,0,-5.4,-9.9,9,-27.0,0,44.16,-11.7
+"walk-forward, parametri ottimizzati",RSI(2) + ORB,medio,senza freno,139.06,40.7,-56.1,0.82,937,0,-15.6,-34.3,8,-67.9,0,36.87,-26.3
+"walk-forward, parametri ottimizzati",RSI(2) + ORB,medio,freno: rischio dimezzato se -20% dal picco,62.55,7.8,-51.3,0.35,684,0,-12.4,-34.6,11,-63.5,0,33.23,-33.5
+"walk-forward, parametri ottimizzati",RSI(2) + ORB,aggressivo,senza freno,141.64,41.5,-68.7,0.78,942,0,36.4,-58.0,3,-89.2,1,42.04,-15.9
+"walk-forward, parametri ottimizzati",RSI(2) + ORB,aggressivo,freno: rischio dimezzato se -20% dal picco,120.96,34.3,-51.8,0.72,941,0,-20.6,-32.7,10,-74.9,0,36.86,-26.3
+"walk-forward, parametri ottimizzati",RSI(2) + ORB + Trend,prudente,senza freno,72.65,13.3,-33.2,0.55,746,0,-0.9,-26.4,7,-45.3,0,36.23,-27.5
+"walk-forward, parametri ottimizzati",RSI(2) + ORB + Trend,prudente,freno: rischio dimezzato se -20% dal picco,73.74,13.8,-31.9,0.59,698,0,-3.0,-17.9,7,-37.5,0,40.51,-19.0
+"walk-forward, parametri ottimizzati",RSI(2) + ORB + Trend,medio,senza freno,148.36,43.7,-44.8,0.88,971,0,-23.7,-84.2,11,-90.8,1,7.55,-84.9
+"walk-forward, parametri ottimizzati",RSI(2) + ORB + Trend,medio,freno: rischio dimezzato se -20% dal picco,67.66,10.6,-55.1,0.43,808,0,-16.6,-49.5,9,-71.4,0,36.57,-26.9
+"walk-forward, parametri ottimizzati",RSI(2) + ORB + Trend,aggressivo,senza freno,28.57,-17.0,-93.1,0.39,908,1,-17.0,-83.6,11,-97.2,7,16.77,-66.5
+"walk-forward, parametri ottimizzati",RSI(2) + ORB + Trend,aggressivo,freno: rischio dimezzato se -20% dal picco,108.43,29.5,-63.0,0.7,957,0,-21.8,-84.2,9,-93.1,3,7.55,-84.9
+"walk-forward, parametri ottimizzati",tutte le famiglie,prudente,senza freno,82.55,18.2,-44.2,0.59,820,0,5.2,-28.1,6,-50.4,0,35.55,-28.9
+"walk-forward, parametri ottimizzati",tutte le famiglie,prudente,freno: rischio dimezzato se -20% dal picco,79.56,16.8,-45.4,0.57,748,0,2.9,-15.0,4,-46.7,0,42.45,-15.1
+"walk-forward, parametri ottimizzati",tutte le famiglie,medio,senza freno,149.15,44.0,-57.5,0.84,1005,0,-19.0,-77.3,10,-88.8,3,31.24,-37.5
+"walk-forward, parametri ottimizzati",tutte le famiglie,medio,freno: rischio dimezzato se -20% dal picco,161.85,48.0,-50.1,0.92,978,0,-12.4,-61.3,9,-88.1,1,37.38,-25.2
+"walk-forward, parametri ottimizzati",tutte le famiglie,aggressivo,senza freno,2.36,-63.9,-98.4,-0.53,378,3,-63.2,-71.5,13,-98.4,13,13.83,-72.3
+"walk-forward, parametri ottimizzati",tutte le famiglie,aggressivo,freno: rischio dimezzato se -20% dal picco,9.46,-42.6,-93.7,-0.14,663,2,-44.4,-77.0,13,-93.7,11,10.26,-79.5
+"walk-forward, parametri fissi",solo RSI(2),prudente,senza freno,66.78,10.1,-8.0,1.53,40,0,9.7,7.9,0,-9.5,0,57.89,15.8
+"walk-forward, parametri fissi",solo RSI(2),prudente,freno: rischio dimezzato se -20% dal picco,66.78,10.1,-8.0,1.53,40,0,9.7,7.9,0,-9.5,0,57.89,15.8
+"walk-forward, parametri fissi",solo RSI(2),medio,senza freno,119.24,33.6,-46.7,0.81,121,0,44.5,17.9,0,-47.4,0,59.16,18.3
+"walk-forward, parametri fissi",solo RSI(2),medio,freno: rischio dimezzato se -20% dal picco,70.05,11.9,-41.2,0.48,80,0,37.3,4.0,0,-51.3,0,59.16,18.3
+"walk-forward, parametri fissi",solo RSI(2),aggressivo,senza freno,206.44,60.5,-60.3,1.0,142,0,62.7,-41.6,2,-93.1,2,103.05,106.1
+"walk-forward, parametri fissi",solo RSI(2),aggressivo,freno: rischio dimezzato se -20% dal picco,191.56,56.5,-48.4,1.01,139,0,43.2,-24.0,2,-53.6,0,59.85,19.7
+"walk-forward, parametri fissi",RSI(2) + ORB,prudente,senza freno,75.75,14.9,-9.7,1.03,885,0,13.8,4.4,0,-12.3,0,55.48,11.0
+"walk-forward, parametri fissi",RSI(2) + ORB,prudente,freno: rischio dimezzato se -20% dal picco,75.75,14.9,-9.7,1.03,885,0,13.8,4.4,0,-12.3,0,55.48,11.0
+"walk-forward, parametri fissi",RSI(2) + ORB,medio,senza freno,173.38,51.4,-37.2,1.02,1594,0,50.9,-5.6,2,-49.5,0,51.62,3.2
+"walk-forward, parametri fissi",RSI(2) + ORB,medio,freno: rischio dimezzato se -20% dal picco,153.02,45.2,-29.8,0.98,1521,0,17.8,-2.8,2,-53.0,0,51.75,3.5
+"walk-forward, parametri fissi",RSI(2) + ORB,aggressivo,senza freno,266.1,74.7,-51.3,1.05,1624,0,74.7,24.0,0,-72.5,0,81.18,62.4
+"walk-forward, parametri fissi",RSI(2) + ORB,aggressivo,freno: rischio dimezzato se -20% dal picco,215.2,62.7,-43.6,1.02,1609,0,39.3,-15.6,2,-67.3,0,58.29,16.6
+"walk-forward, parametri fissi",RSI(2) + ORB + Trend,prudente,senza freno,99.04,25.6,-21.3,1.14,1035,0,16.3,6.8,0,-21.3,0,53.83,7.7
+"walk-forward, parametri fissi",RSI(2) + ORB + Trend,prudente,freno: rischio dimezzato se -20% dal picco,98.84,25.5,-21.6,1.13,1032,0,16.3,6.8,0,-21.6,0,53.83,7.7
+"walk-forward, parametri fissi",RSI(2) + ORB + Trend,medio,senza freno,173.93,51.6,-38.7,1.02,1612,0,54.8,-6.0,2,-47.4,0,46.17,-7.7
+"walk-forward, parametri fissi",RSI(2) + ORB + Trend,medio,freno: rischio dimezzato se -20% dal picco,158.65,47.0,-32.7,1.02,1495,0,47.0,-9.6,2,-49.5,0,47.12,-5.8
+"walk-forward, parametri fissi",RSI(2) + ORB + Trend,aggressivo,senza freno,302.86,82.4,-47.6,1.11,1610,0,50.3,9.4,0,-72.5,0,63.64,27.3
+"walk-forward, parametri fissi",RSI(2) + ORB + Trend,aggressivo,freno: rischio dimezzato se -20% dal picco,204.84,60.1,-44.5,0.99,1603,0,60.1,-12.8,4,-67.3,0,60.81,21.6
+"walk-forward, parametri fissi",tutte le famiglie,prudente,senza freno,153.38,45.3,-27.7,1.39,1251,0,16.1,5.1,0,-27.7,0,54.11,8.2
+"walk-forward, parametri fissi",tutte le famiglie,prudente,freno: rischio dimezzato se -20% dal picco,151.55,44.8,-28.7,1.41,1196,0,16.4,5.3,0,-28.7,0,54.58,9.2
+"walk-forward, parametri fissi",tutte le famiglie,medio,senza freno,206.94,60.6,-38.9,1.09,1638,0,59.3,-5.0,2,-57.8,0,47.67,-4.7
+"walk-forward, parametri fissi",tutte le famiglie,medio,freno: rischio dimezzato se -20% dal picco,222.28,64.5,-37.0,1.19,1576,0,56.7,-8.7,1,-57.9,0,60.07,20.1
+"walk-forward, parametri fissi",tutte le famiglie,aggressivo,senza freno,17.2,-30.0,-92.1,0.23,1037,2,15.1,-41.0,3,-92.1,6,57.81,15.6
+"walk-forward, parametri fissi",tutte le famiglie,aggressivo,freno: rischio dimezzato se -20% dal picco,45.96,-2.8,-84.4,0.38,1216,1,-5.1,-26.1,10,-89.5,6,47.54,-4.9
+nessuna ottimizzazione (config. precedente),RSI(2) + ORB + Trend,prudente,senza freno,123.04,35.0,-21.8,1.21,776,0,23.3,-3.1,1,-40.9,0,48.51,-3.0
+in-sample (bara),tutte le famiglie,prudente,senza freno,235.7,67.7,-22.9,1.86,902,0,56.4,4.7,0,-25.1,0,53.38,6.8
+nessuna ottimizzazione (config. precedente),RSI(2) + ORB + Trend,prudente,freno: rischio dimezzato se -20% dal picco,109.56,29.9,-25.9,1.09,739,0,22.6,-3.1,1,-26.2,0,48.51,-3.0
+in-sample (bara),tutte le famiglie,prudente,freno: rischio dimezzato se -20% dal picco,234.33,67.4,-22.9,1.85,901,0,53.5,4.7,0,-25.2,0,53.38,6.8
+nessuna ottimizzazione (config. precedente),RSI(2) + ORB + Trend,medio,senza freno,401.89,100.4,-30.5,1.61,916,0,58.5,-32.5,1,-54.3,0,33.3,-33.4
+in-sample (bara),tutte le famiglie,medio,senza freno,1359.99,201.0,-28.3,2.21,983,0,137.1,66.9,0,-32.9,0,93.03,86.1
+nessuna ottimizzazione (config. precedente),RSI(2) + ORB + Trend,medio,freno: rischio dimezzato se -20% dal picco,299.65,81.7,-33.2,1.54,903,0,40.4,-4.1,2,-47.2,0,48.46,-3.1
+in-sample (bara),tutte le famiglie,medio,freno: rischio dimezzato se -20% dal picco,1064.57,177.4,-30.1,2.13,981,0,119.5,66.9,0,-38.6,0,93.03,86.1
+nessuna ottimizzazione (config. precedente),RSI(2) + ORB + Trend,aggressivo,senza freno,1498.66,210.9,-47.4,1.65,940,0,182.1,31.3,0,-82.1,0,86.33,72.7
+in-sample (bara),tutte le famiglie,aggressivo,senza freno,8496.09,454.5,-46.6,2.12,984,0,391.2,164.9,0,-47.0,0,159.08,218.2
+nessuna ottimizzazione (config. precedente),RSI(2) + ORB + Trend,aggressivo,freno: rischio dimezzato se -20% dal picco,847.03,157.0,-40.5,1.55,940,0,149.7,-19.0,1,-68.2,0,58.39,16.8
+in-sample (bara),tutte le famiglie,aggressivo,freno: rischio dimezzato se -20% dal picco,3471.6,311.4,-46.6,1.93,986,0,263.8,160.8,0,-46.6,0,156.47,212.9

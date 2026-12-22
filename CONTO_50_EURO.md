@@ -1,5 +1,9 @@
 # Le 4 strategie su un conto reale da 50 €: singole, unite e in più varianti
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Periodo:** 11/12/2023 – 10/12/2026
 **Dati e costi:** gli stessi di [STRATEGIE.md](STRATEGIE.md): prezzi OANDA, spread, slippage e swap reali
 **Totale:** 270 simulazioni, più 350 ripetizioni con date di partenza diverse

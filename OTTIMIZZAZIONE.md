@@ -1,5 +1,9 @@
 # Ottimizzazione: come spremere di più le strategie senza ingannarsi
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Conto:** 50 € iniziali, broker con micro-lotti. Valgono le stesse regole di [CONTO_50_EURO.md](CONTO_50_EURO.md): lotti minimi, margine ESMA, chiusura forzata, swap e cambio reali.
 **Periodo:** dall'11/12/2023 al 10/12/2026. **Simulazioni:** 60 configurazioni, ognuna ripetuta da 13 date di partenza e sull'ultimo anno, in totale 900 percorsi.
 

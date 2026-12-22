@@ -1,5 +1,9 @@
 # Ultimo anno: dall'11/12/2025 al 10/12/2026
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 Conto **nuovo** aperto l'11/12/2025 con il broker a micro-lotti. Costi, lotti minimi e margine ESMA sono reali, come in [CONTO_50_EURO.md](CONTO_50_EURO.md).
 Lo stesso anno è simulato con 50 € e con 5.000 €. Con 5.000 € i lotti minimi non contano: la differenza fra le due colonne è l'effetto del conto piccolo.
 

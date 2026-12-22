@@ -2,6 +2,16 @@
 
 Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spread, slippage, swap overnight).
 
+## Da leggere per primo: [REVISIONE.md](REVISIONE.md)
+
+Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026, ma **sul 2004–2023 non reggono**. La configurazione più redditizia (RSI(2) + ORB a 4x) ha perso soldi nel 59% delle finestre di 3 anni. Nessuna va usata con soldi veri.
+
+**Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
+
+## Report sul periodo 2023–2026
+
+Superati dalla revisione, restano come documentazione di quello che è stato provato.
+
 **Risultati: [STRATEGIE.md](STRATEGIE.md)**: le 4 strategie che hanno reso di più fra dicembre 2023 e dicembre 2026.
 
 **Conto da 50 €: [CONTO_50_EURO.md](CONTO_50_EURO.md)**: le stesse strategie da sole, unite e in più varianti, con lotti minimi, margine ESMA e chiusura forzata.
@@ -28,7 +38,9 @@ Backtest di strategie di trading CFD su prezzi OANDA reali, con costi reali (spr
 
 **Da 50 € a 100 €, poi capitale di rischio del 10%: [DETTAGLIO_SOGLIA_10.md](DETTAGLIO_SOGLIA_10.md)**: tre letture del 10% (del conto a trade, 10 € fissi, 10% come margine), passo per passo e da 14 date di partenza.
 
-**Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), con le istruzioni per installarlo.
+## Cartelle
 
-- `scripts/`: download dei dati, motore di backtest, test di robustezza, report finale
-- `risultati/`: tabelle CSV/JSON generate dagli script
+- `scripts/`: download dei dati, motore di backtest, verifica storica, test e report
+- `test_ea/`: emulatore di MT4 che fa girare l'Expert Advisor e lo confronta con il backtest
+- `mql4/`: l'Expert Advisor
+- `risultati/`: tabelle generate dagli script; in `risultati/corretti/` quelle rifatte dopo la correzione dell'ORB

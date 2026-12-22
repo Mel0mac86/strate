@@ -1,5 +1,9 @@
 # Rischio che cambia con la crescita del conto
 
+<!-- avviso-revisione -->
+> **Avviso (dicembre 2026):** questo report è superato da [REVISIONE.md](REVISIONE.md). I risultati valgono solo per il 2023–2026, il periodo su cui le strategie sono state scelte: sul 2004–2023 non reggono. I numeri che includono l'ORB sono inoltre troppo ottimisti (quelli corretti sono in `risultati/corretti/`). **Da non usare per operare con soldi veri.**
+<!-- /avviso-revisione -->
+
 **Configurazione:** quella del CAGR massimo, cioè RSI(2) + ORB con walk-forward e parametri fissi ([MASSIMIZZA_CAGR.md](MASSIMIZZA_CAGR.md)). **Conto:** 50 € iniziali, micro-lotti, costi, swap, lotti minimi, margine ESMA e chiusura forzata reali. **Periodo:** dall'11/12/2023 al 10/12/2026, più 13 date di partenza (ognuna da 50 €) e l'ultimo anno. In più, 5.000 scenari casuali costruiti rimescolando a blocchi i rendimenti giornalieri (bootstrap).
 
 > Non è una consulenza finanziaria: sono risultati passati di un backtest.

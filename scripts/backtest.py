@@ -31,6 +31,7 @@ TUTTI = INDICI + METALLI_ENERGIA + FOREX + ["BTCUSD"]
 PERIODO = ("2023-12-11", "2026-12-10")      # ultimi 3 anni
 PERIODO_PRE = ("2021-01-04", "2023-12-08")  # 3 anni precedenti: verifica fuori campione
 RISK = 0.005
+AMBIGUE_SALTATE = False  # True = comportamento della prima versione (solo per misurare l'effetto della correzione)
 
 
 # ----------------------------------------------------------------------------- dati
@@ -46,8 +47,9 @@ def carica_daily(data, sym):
     return d
 
 
-def carica_5m(data, sym, tz):
-    f = sorted(glob.glob(f"{data}/{REPO[sym]}/5/*.parquet"))
+def carica_5m(data, sym, tz, dal="2023"):
+    """Candele a 5 minuti dall'anno `dal` (verifica_storica.py usa lo storico dal 2003)."""
+    f = [x for x in sorted(glob.glob(f"{data}/{REPO[sym]}/5/*.parquet")) if os.path.basename(x).split("_5_")[1][:4] >= dal]
     d = pd.concat(pd.read_parquet(x) for x in f).drop_duplicates("time").sort_values("time")
     d.index = pd.to_datetime(d.time, unit="s", utc=True).dt.tz_convert(tz)
     return d[["open", "high", "low", "close"]]
@@ -190,7 +192,8 @@ def sig_buy_hold(d):
 # ----------------------------------------------------------------------------- strategie intraday
 def trades_orb(m5, d1, t_open, minuti, t_close, target_r=None):
     """Opening Range Breakout: range dei primi `minuti`, ingresso stop sul breakout, stop al lato opposto,
-    uscita a fine sessione. Un solo trade al giorno; se entrambi i lati sono toccati nella stessa barra si salta."""
+    uscita a fine sessione. Un solo trade al giorno; se entrambi i lati sono toccati nella stessa barra il trade
+    entra su un lato e viene stoppato sull'altro (vedi _breakout)."""
     out = []
     t0 = pd.Timestamp(t_open).time()
     t_fine_range = (pd.Timestamp(t_open) + pd.Timedelta(minutes=minuti)).time()
@@ -213,11 +216,18 @@ def trades_orb(m5, d1, t_open, minuti, t_close, target_r=None):
 
 def _breakout(g, sess, hi, lo, dist, n_entrate, target_r=None):
     """Primo breakout del range con ordine stop; fill all'apertura della barra se c'e' un gap oltre il livello.
-    Stop al lato opposto (anch'esso con fill realistico sui gap), altrimenti uscita all'ultima chiusura."""
+    Stop al lato opposto (anch'esso con fill realistico sui gap), altrimenti uscita all'ultima chiusura.
+    Se la prima barra di rottura tocca entrambi i lati, l'ordine e' scattato e lo stop e' stato colpito nella stessa
+    barra, qualunque sia stato l'ordine dei prezzi: e' una perdita di 1R (la direzione si assume long se la barra non
+    apre gia' sotto il minimo). Nella prima versione questi giorni venivano saltati, il che gonfiava i risultati."""
     o, h, l = sess.open.values, sess.high.values, sess.low.values
     for i in range(min(n_entrate, len(sess))):
         if h[i] >= hi and l[i] <= lo:
-            return None  # barra ambigua: si salta il giorno
+            if AMBIGUE_SALTATE:
+                return None
+            if o[i] <= lo:
+                return (pd.Timestamp(g), -1, o[i], True, hi, 0, dist, "stop")
+            return (pd.Timestamp(g), 1, max(o[i], hi), True, lo, 0, dist, "stop")
         if h[i] >= hi:
             pos, ent, stop = 1, max(o[i], hi), lo
         elif l[i] <= lo:
