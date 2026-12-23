@@ -12,6 +12,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Ultimo anno con 50 €: [RSI2_ULTIMO_ANNO.md](RSI2_ULTIMO_ANNO.md)**: metriche complete dei 16 CFD in guadagno negli ultimi 3 anni, ognuno con il suo conto e tutti insieme.
 
+**Un conto solo: [CONTO_UNICO.md](CONTO_UNICO.md)**: gli 11 CFD in guadagno nell'ultimo anno sullo stesso conto da 50 €, a 5 livelli di rischio, con il confronto senza il senno di poi.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
