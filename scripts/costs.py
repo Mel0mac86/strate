@@ -35,6 +35,7 @@ COSTO_LATO_PCT = {"BTCUSD": 0.0006,  # spread ~0.10% del prezzo
 # strumenti usati solo da rsi2_tutti.py. Spread indicativi: per CH20, CHINAH, SG30, platino, palladio e rame non ho trovato
 # una tabella pubblica, quindi sono stime prudenti
 COSTO_LATO.update({
+    "JP225Y": 6.0,    # Nikkei con contratto in yen: stesso spread in punti
     "AU200": 1.5,     # spread 2 pt
     "FR40": 0.9,      # spread 1.2 pt
     "EU50": 1.2,      # spread 1.6 pt
@@ -57,7 +58,7 @@ VALUTA = {
     "XAUUSD": "USD", "XAGUSD": "USD", "WTICO": "USD", "BTCUSD": "CRYPTO",
     "ETHUSD": "CRYPTO", "LTCUSD": "CRYPTO", "BCHUSD": "CRYPTO",
     "AU200": "AUD", "FR40": "EUR", "EU50": "EUR", "ES35": "EUR", "NL25": "EUR", "CH20": "CHF", "HK33": "HKD",
-    "CHINAH": "HKD", "CN50": "USD", "SG30": "SGD", "US2000": "USD", "XPTUSD": "USD", "XPDUSD": "USD", "XCUUSD": "USD",
+    "JP225Y": "JPY", "CHINAH": "HKD", "CN50": "USD", "SG30": "SGD", "US2000": "USD", "XPTUSD": "USD", "XPDUSD": "USD", "XCUUSD": "USD",
 }
 FX = {"EURUSD": ("EUR", "USD"), "GBPUSD": ("GBP", "USD"),
       "USDJPY": ("USD", "JPY"), "AUDUSD": ("AUD", "USD")}
