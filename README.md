@@ -8,6 +8,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Strategie in guadagno su entrambi i periodi: [STRATEGIE_ROBUSTE.md](STRATEGIE_ROBUSTE.md)**: le poche, su 148 provate, che hanno guadagnato negli ultimi 3 anni e nel 2004–2023.
 
+**RSI(2) su tutti i CFD: [RSI2_TUTTI_CFD.md](RSI2_TUTTI_CFD.md)**: la stessa strategia su 17 indici, 5 metalli e 4 crypto, da soli e in portafoglio.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026

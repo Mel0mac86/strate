@@ -29,12 +29,35 @@ COSTO_LATO = {
     "USDJPY": 0.011,    # spread 1.4 pip
     "AUDUSD": 0.00008,  # spread 1.0 pip
 }
-COSTO_LATO_PCT = {"BTCUSD": 0.0006}  # spread ~0.10% del prezzo
+COSTO_LATO_PCT = {"BTCUSD": 0.0006,  # spread ~0.10% del prezzo
+                  # altre crypto (solo rsi2_tutti.py): spread ~0.15%, 0.40%, 0.50%
+                  "ETHUSD": 0.0010, "LTCUSD": 0.0025, "BCHUSD": 0.0030}
+# strumenti usati solo da rsi2_tutti.py. Spread indicativi: per CH20, CHINAH, SG30, platino, palladio e rame non ho trovato
+# una tabella pubblica, quindi sono stime prudenti
+COSTO_LATO.update({
+    "AU200": 1.5,     # spread 2 pt
+    "FR40": 0.9,      # spread 1.2 pt
+    "EU50": 1.2,      # spread 1.6 pt
+    "ES35": 6.0,      # spread 8 pt
+    "NL25": 0.15,     # spread 0.2 pt
+    "CH20": 2.5,      # spread 3 pt (stima)
+    "HK33": 7.0,      # spread 9 pt
+    "CHINAH": 5.0,    # spread 6.5 pt (stima)
+    "CN50": 8.0,      # spread 11 pt
+    "SG30": 0.25,     # spread 0.3 pt (stima)
+    "US2000": 0.30,   # spread 0.4 pt
+    "XPTUSD": 2.0,    # spread 2.5 $ (stima)
+    "XPDUSD": 4.5,    # spread 6 $ (stima)
+    "XCUUSD": 0.0025, # spread 0.003 $ (stima)
+})
 
 VALUTA = {
     "SPX500": "USD", "NAS100": "USD", "US30": "USD", "JP225": "USD",
     "DE30": "EUR", "UK100": "GBP",
     "XAUUSD": "USD", "XAGUSD": "USD", "WTICO": "USD", "BTCUSD": "CRYPTO",
+    "ETHUSD": "CRYPTO", "LTCUSD": "CRYPTO", "BCHUSD": "CRYPTO",
+    "AU200": "AUD", "FR40": "EUR", "EU50": "EUR", "ES35": "EUR", "NL25": "EUR", "CH20": "CHF", "HK33": "HKD",
+    "CHINAH": "HKD", "CN50": "USD", "SG30": "SGD", "US2000": "USD", "XPTUSD": "USD", "XPDUSD": "USD", "XCUUSD": "USD",
 }
 FX = {"EURUSD": ("EUR", "USD"), "GBPUSD": ("GBP", "USD"),
       "USDJPY": ("USD", "JPY"), "AUDUSD": ("AUD", "USD")}
@@ -94,6 +117,15 @@ _TASSI = {
             ("2023-03-07", 3.60), ("2023-05-02", 3.85), ("2023-06-06", 4.10), ("2023-11-07", 4.35),
             ("2025-02-18", 4.10), ("2025-05-20", 3.85), ("2025-08-12", 3.60)],
 }
+# valori approssimati, servono solo allo swap di CH20, HK33, CHINAH e SG30: il dollaro di Hong Kong segue quello USA,
+# per Singapore si usa il 60% del tasso USA
+_TASSI["CHF"] = [("2003-01-01", 0.50), ("2004-09-16", 0.75), ("2005-12-15", 1.00), ("2006-06-15", 1.50), ("2006-12-14", 2.00),
+                 ("2007-06-14", 2.50), ("2007-09-13", 2.75), ("2008-10-08", 2.25), ("2008-12-11", 0.50), ("2009-03-12", 0.25),
+                 ("2011-08-03", 0.00), ("2015-01-15", -0.75), ("2022-06-16", -0.25), ("2022-09-22", 0.50), ("2022-12-15", 1.00),
+                 ("2023-03-23", 1.50), ("2023-06-22", 1.75), ("2024-03-21", 1.50), ("2024-06-20", 1.25), ("2024-09-26", 1.00),
+                 ("2024-12-12", 0.50), ("2025-03-20", 0.25), ("2025-06-19", 0.00)]
+_TASSI["HKD"] = list(_TASSI["USD"])
+_TASSI["SGD"] = [(g, round(0.6 * v, 2)) for g, v in _TASSI["USD"]]
 MARKUP_INDICI = 3.0
 MARKUP_FX = 1.0
 CRYPTO_LONG, CRYPTO_SHORT = 18.0, 13.0
