@@ -32,6 +32,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Metriche complete della strategia B: [METRICHE_B.md](METRICHE_B.md)**: RSI(2) su Nasdaq e S&P 500, 50 €, anno per anno fino a 22 anni.
 
+**Più guadagno con il profit factor più alto: [PF_E_GUADAGNO.md](PF_E_GUADAGNO.md)**: 254 combinazioni a 8 livelli di rischio su un conto da 50 €, con controllo su 22 anni.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
