@@ -26,6 +26,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **RSI(2) + trend su oro e rame: [RSI2_TREND.md](RSI2_TREND.md)**: Expert Advisor `mql4/RSI2_TREND.mq4` per 11 indici, oro e rame, metriche degli ultimi 3 anni con 50 € e prova nell'emulatore.
 
+**La stessa prova con 100 €: [RSI2_TREND_100.md](RSI2_TREND_100.md)**: con e senza trend, a confronto con 50 €.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026

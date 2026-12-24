@@ -4,7 +4,8 @@
   2. fragilita': 40 ordini diversi in cui eseguire i trade dello stesso giorno (decide chi trova margine libero)
   3. l'Expert Advisor vero nell'emulatore di MT4, sui prezzi a 5 minuti: confronto trade per trade, riavvii, ritardi, lotti di un broker normale
 
-Uso: python scripts/rsi2_trend.py <cartella_dati> <cartella_repo> <cartella_lavoro>   (circa 1 minuto)"""
+Uso: python scripts/rsi2_trend.py <cartella_dati> <cartella_repo> <cartella_lavoro> [capitale, 50 se manca]   (circa 1 minuto e mezzo)
+Con un capitale diverso da 50 i risultati vanno in risultati/rsi2_trend_<capitale>*"""
 import json, os, random, subprocess, sys
 from multiprocessing import Pool
 import numpy as np
@@ -24,7 +25,7 @@ G, FINE = V.G, O.FINE
 DA, TRE, ANNO = pd.Timestamp("2003-12-11"), pd.Timestamp("2023-12-11"), pd.Timestamp("2025-12-11")
 STRUMENTI = sorted(["SPX500", "NAS100", "US30", "US2000", "DE30", "EU50", "ES35", "NL25", "JP225Y", "HK33", "CHINAH", "XAUUSD", "XCUUSD"])
 TREND = ["XAUUSD", "XCUUSD"]
-CONF = [(.02, 0), (0, .02), (.02, .01), (.02, .02), (.01, .02), (.01, .01), (.005, .01)]
+CONF = [(.02, 0), (.01, 0), (0, .02), (.02, .01), (.02, .02), (.01, .02), (.01, .01), (.005, .01)]
 
 
 def _gira(a):
@@ -50,14 +51,15 @@ def _gira(a):
     return (m, T, eq) if prova == "base" else (m, None, None)
 
 
-def ea(data, repo, lav):
+def ea(data, repo, lav, cap):
     """Compila l'EA e lo fa girare con 4 processi alla volta."""
     subprocess.run([sys.executable, f"{repo}/test_ea/prepara_trend.py", data, repo, lav], check=True)
     subprocess.run(["g++", "-std=c++20", "-O2", "-DEA_TREND", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter", "-Wno-misleading-indentation", f"-I{lav}", f"{repo}/test_ea/emulatore.cpp", "-o", f"{lav}/emulatore"], check=True)
     x = dict(r.split("=") for r in open(f"{repo}/mql4/RSI2_TREND_prudente.set").read().split())
     pr = (float(x["RischioRSI2"]), float(x["RischioTrend"]))
-    prove = [("normale", 2, 0, 50, []), ("normale", 2, 2, 50, []), ("normale", *pr, 50, []), ("riavvii", *pr, 50, []), ("occupato", *pr, 50, []), ("ritardo 60 minuti", *pr, 50, ["minuti=60"])]
-    prove += [("broker normale", *r, c, ["lista=simboli_std.csv"]) for r in ((2, 2), pr) for c in (50, 1000, 5000)]
+    prove = [("normale", 2, 0, cap, []), ("normale", 2, 2, cap, []), ("normale", *pr, cap, []), ("riavvii", *pr, cap, []), ("occupato", *pr, cap, []), ("ritardo 60 minuti", *pr, cap, ["minuti=60"])]
+    prove += [("broker normale", *r, c, ["lista=simboli_std.csv"]) for r in ((2, 2), pr) for c in ((50, 1000, 5000) if cap == 50 else (cap,))]
+    prove += [("normale", 1, 1, cap, [])] if cap != 50 else []
     com = [[f"{lav}/emulatore", lav, str(c), "1", "1", n if n in ("riavvii", "occupato") else f"t{k}", f"rsi={a}", f"trend={b}", *e] for k, (n, a, b, c, e) in enumerate(prove)]
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(4) as ex:
@@ -72,35 +74,38 @@ def ea(data, repo, lav):
     return out
 
 
-def main(data, repo, lav):
+def main(data, repo, lav, cap=50):
+    cap = int(cap)
+    fuori = f"{repo}/risultati/rsi2_trend" + ("" if cap == 50 else f"_{cap}")
     G["D"] = {s: B.carica_daily(data, s)[:FINE] for s in STRUMENTI + R.CAMBI}
     G["pct"] = {s: K.COSTO_LATO[s] / G["D"][s].close[V.T_SCELTA:V.T1].mean() for s in STRUMENTI}
     dopo = FINE + pd.Timedelta(days=1)
     G["intenti"] = [i for s in STRUMENTI for i in O.intenti_periodo("RSI2", s, G["D"][s], B.sig_rsi2(G["D"][s]), 1.0, DA, dopo)]
     G["intenti"] += [i for s in TREND for i in O.intenti_periodo("TREND", s, G["D"][s], B.sig_donchian(G["D"][s], 55, 20, True), 1.0, DA, dopo)]
-    lavori = [("base", *c, d, 50.0, None) for d in (DA, TRE, ANNO) for c in CONF] + [("base", *c, TRE, 10000.0, None) for c in CONF]
-    lavori += [("ordine", *c, TRE, 50.0, s) for c in ((.02, 0), (.02, .02), (.01, .02)) for s in range(40)]
+    lavori = [("base", *c, d, float(cap), None) for d in (DA, TRE, ANNO) for c in CONF] + [("base", *c, TRE, 10000.0, None) for c in CONF]
+    lavori += [("ordine", *c, TRE, float(cap), s) for c in ((.02, 0), (.02, .02), (.01, .02)) for s in range(40)]
     with Pool(4) as p:
         ris = p.map(_gira, lavori, 1)
     W = pd.DataFrame([x[0] for x in ris])
-    W.to_csv(f"{repo}/risultati/rsi2_trend.csv", index=False)
+    W.to_csv(f"{fuori}.csv", index=False)
     v = {(m["rischio_rsi"], m["rischio_trend"], m["da"], m["capitale"]): (T, e) for m, T, e in ris if T is not None}
-    # la configurazione senza trend deve ridare il numero di INDICI_METALLI.md
-    X = pd.read_csv(f"{repo}/risultati/indici_metalli.csv")
-    x = X[(X.prova == "gruppo") & (X.gruppo == "Profittevoli") & (X.rischio == .02) & (X.capitale == 50) & (X.da == "2023-12-11")]["Capitale finale (€)"].iloc[0]
-    assert abs(v[(.02, 0, TRE, 50.0)][1].iloc[-1] - x) < 1e-6
-    mesi = pd.DataFrame({f"{a}|{b}": v[(a, b, TRE, 50.0)][1].resample("ME").last() for a, b in ((.02, 0), (.02, .02), (.01, .02))})
-    mesi.to_csv(f"{repo}/risultati/rsi2_trend_mesi.csv", index_label="mese")
-    pd.concat([v[(a, b, TRE, 50.0)][0].assign(rischio_rsi=a, rischio_trend=b) for a, b in ((.02, .02), (.01, .02))]).to_csv(f"{repo}/risultati/rsi2_trend_trade.csv", index=False)
+    if cap == 50:
+        # la configurazione senza trend deve ridare il numero di INDICI_METALLI.md
+        X = pd.read_csv(f"{repo}/risultati/indici_metalli.csv")
+        x = X[(X.prova == "gruppo") & (X.gruppo == "Profittevoli") & (X.rischio == .02) & (X.capitale == 50) & (X.da == "2023-12-11")]["Capitale finale (€)"].iloc[0]
+        assert abs(v[(.02, 0, TRE, float(cap))][1].iloc[-1] - x) < 1e-6
+    mesi = pd.DataFrame({f"{a}|{b}": v[(a, b, TRE, float(cap))][1].resample("ME").last() for a, b in ((.02, 0), (.02, .02), (.01, .02))})
+    mesi.to_csv(f"{fuori}_mesi.csv", index_label="mese")
+    pd.concat([v[(a, b, TRE, float(cap))][0].assign(rischio_rsi=a, rischio_trend=b) for a, b in ((.02, .02), (.01, .02))]).to_csv(f"{fuori}_trade.csv", index=False)
 
-    E = ea(data, repo, lav)
+    E = ea(data, repo, lav, cap)
     for e in E:
         T = e.pop("T")
         if e["prova"] == "normale":
-            P = v[(e["rsi"], e["trend"], TRE, 50.0)][0]
+            P = v[(e["rsi"], e["trend"], TRE, float(cap))][0]
             m = P.merge(T, left_on=["strat", "sym", "entrata"], right_on=["strat", "sym", "giorno"], how="outer", indicator=True)
-            e.update(python=len(P), comuni=int((m._merge == "both").sum()), finale_python=float(v[(e["rsi"], e["trend"], TRE, 50.0)][1].iloc[-1]))
-    json.dump(E, open(f"{repo}/risultati/rsi2_trend_ea.json", "w"), indent=1)
+            e.update(python=len(P), comuni=int((m._merge == "both").sum()), finale_python=float(v[(e["rsi"], e["trend"], TRE, float(cap))][1].iloc[-1]))
+    json.dump(E, open(f"{fuori}_ea.json", "w"), indent=1)
     pd.set_option("display.width", 250, "display.max_columns", 50, "display.max_rows", 200)
     c = ["rischio_rsi", "rischio_trend", "da", "capitale", "Capitale finale (€)", "Rendimento annuo composto (CAGR)", "Max drawdown", "Sharpe", "Trade", "Win rate", "Profit factor", "Saltati per lotto minimo", "Saltati per margine", "Chiusure forzate ESMA", "Data chiusura forzata", "Guadagno RSI2 (€)", "Guadagno TREND (€)"]
     print(W[W.prova == "base"][c].to_csv(index=False, float_format="%.3f"))
@@ -110,4 +115,4 @@ def main(data, repo, lav):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
