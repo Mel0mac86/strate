@@ -16,6 +16,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Conto unico con anti-martingala: [CONTO_UNICO_ANTI_MARTINGALA.md](CONTO_UNICO_ANTI_MARTINGALA.md)**: 5 regole che cambiano il rischio dopo vincite e perdite, anche a parità di rischio.
 
+**La più redditizia in un anno: [MASSIMO_ANNUO.md](MASSIMO_ANNUO.md)**: 81 configurazioni sull'ultimo anno, poi la vincitrice provata su 21 anni separati.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
