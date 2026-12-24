@@ -14,6 +14,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Un conto solo: [CONTO_UNICO.md](CONTO_UNICO.md)**: gli 11 CFD in guadagno nell'ultimo anno sullo stesso conto da 50 €, a 5 livelli di rischio, con il confronto senza il senno di poi.
 
+**Conto unico con anti-martingala: [CONTO_UNICO_ANTI_MARTINGALA.md](CONTO_UNICO_ANTI_MARTINGALA.md)**: 5 regole che cambiano il rischio dopo vincite e perdite, anche a parità di rischio.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026

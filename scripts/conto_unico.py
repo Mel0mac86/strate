@@ -27,7 +27,7 @@ RISCHI = (0.005, 0.01, 0.02, 0.03, 0.05)
 G = V.G
 
 
-def conto(a):
+def conto(a, anti=None):
     gruppo, rischio, da, al, dettagli = a
     V.costi("pct")
     C.INIZIO, C.FINE = da, al
@@ -36,6 +36,7 @@ def conto(a):
     # bastano i prezzi del periodo (piu' un margine per i cambi): il conto si prepara molto piu' in fretta
     D = {s: G["D"][s][da - pd.Timedelta(days=30):al + pd.Timedelta(days=30)] for s in ss | set(R.CAMBI)}
     c = R.Conto({s: d for s, d in D.items() if len(d)}, "micro", 1, CAP)
+    c.anti = anti
     eq = c.esegui(it)
     eq = pd.concat([pd.Series({da - pd.Timedelta(days=1): CAP}), eq])
     T = pd.DataFrame(c.trades)
@@ -108,8 +109,8 @@ def report(W, H, det, n11, nsc, undici, scelti, repo):
     open(f"{repo}/CONTO_UNICO.md", "w").write("\n".join(o) + "\n")
 
 
-def main(data, repo):
-    X = pd.read_csv(f"{repo}/risultati/rsi2_ultimo_anno.csv", index_col=0)
+def prepara(data, X):
+    """Carica i prezzi e prepara gruppi e segnali in G. X = risultati/rsi2_ultimo_anno.csv."""
     N = [s for s in R.NOMI if s != U.YEN]
     undici = [s for s in N if s in X.index and X.loc[s, "Guadagno netto (€)"] > 0]
     G["data"], G["D"] = data, {s: B.carica_daily(data, s)[:FINE] for s in list(R.NOMI) + R.CAMBI}
@@ -121,6 +122,11 @@ def main(data, repo):
     G["gruppi"] = {n11: yen(undici), nsc: yen(scelti), "Tutti i 26 CFD": yen(N)}
     G["intenti"] = sorted((i for s in yen(N) for i in O.intenti_periodo("RSI2", s, G["D"][s], B.sig_rsi2(G["D"][s]), 1.0, pd.Timestamp("2005-01-01"), FINE + pd.Timedelta(days=1))),
                           key=lambda i: i["d_in"])
+    return n11, nsc, undici, scelti
+
+
+def main(data, repo):
+    n11, nsc, undici, scelti = prepara(data, pd.read_csv(f"{repo}/risultati/rsi2_ultimo_anno.csv", index_col=0))
     storia = pd.date_range("2005-01-01", "2022-12-01", freq="QS")
     lav = [(g, r, ANNO, FINE, False) for g in G["gruppi"] for r in RISCHI] + [(g, r, TRE, FINE, False) for g in G["gruppi"] for r in RISCHI]
     lav += [(g, r, a, a + pd.DateOffset(years=1) - pd.Timedelta(days=1), False) for g in (n11, "Tutti i 26 CFD") for r in RISCHI for a in storia]
