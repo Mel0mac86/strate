@@ -22,6 +22,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Prova della strategia più solida: [PROVA_SOLIDA.md](PROVA_SOLIDA.md)**: costi, partenze, parametri, ingressi a caso, leva, capitale minimo ed Expert Advisor in emulatore, con le istruzioni per la demo.
 
+**Solo indici e metalli in guadagno: [INDICI_METALLI.md](INDICI_METALLI.md)**: RSI(2) su 11 indici, oro e rame con 50 €, metriche complete, 23 anni e confronto con le altre strategie.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
