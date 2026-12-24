@@ -30,6 +30,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Profit factor più alto degli ultimi 5 anni: [PROFIT_FACTOR.md](PROFIT_FACTOR.md)**: 71 varianti su 31 CFD, regole della vincente, conto da 50 € e quanto fidarsi del numero.
 
+**Metriche complete della strategia B: [METRICHE_B.md](METRICHE_B.md)**: RSI(2) su Nasdaq e S&P 500, 50 €, anno per anno fino a 22 anni.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
