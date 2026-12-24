@@ -28,6 +28,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **La stessa prova con 100 €: [RSI2_TREND_100.md](RSI2_TREND_100.md)**: con e senza trend, a confronto con 50 €.
 
+**Profit factor più alto degli ultimi 5 anni: [PROFIT_FACTOR.md](PROFIT_FACTOR.md)**: 71 varianti su 31 CFD, regole della vincente, conto da 50 € e quanto fidarsi del numero.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
