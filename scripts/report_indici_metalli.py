@@ -81,7 +81,9 @@ for s in Z[Z.gruppo == PR].sort_values("sharpe_3y", ascending=False).strategia:
     x = z.loc[(s, PR)]
     b = "**" if s.startswith("RSI") else ""
     o.append(f"| {b}{s}{b} | {b}{f(x.tot_3y)}{b} | {n(x.sharpe_3y)} | {pc(x.dd_3y)} | {f(x.ultimo_anno)} | {f(x.cagr_pre)} | {f(z.loc[(s, 'Solo indici')].tot_3y)} | {f(z.loc[(s, 'Solo metalli')].tot_3y)} |")
-o += ["", f"RSI(2) è la migliore. Sui soli metalli hanno reso di più le strategie che seguono il trend negli ultimi 3 anni, ma con risultati deboli nel 2004–2023. L'ORB a 30 minuti l'ho provato solo su Nasdaq e S&P 500: sul Nasdaq fa {f(orb.tot_3y_pct / 100)} in 3 anni, ma {f(orb.cagr_2004_2023 / 100)} l'anno nel 2004–2023.", "",
+don, rm = z.loc[("Trend Donchian 55/20 solo long", "Solo metalli")], z.loc[("RSI(2) mean reversion", "Solo metalli")]
+assert z.xs("Solo metalli", level="gruppo").cagr_pre.idxmax() == don.name[0]
+o += ["", f"RSI(2) è la migliore. Sui soli metalli hanno reso di più le strategie che seguono il trend. La più regolare è il Donchian 55/20 solo long: {f(don.tot_3y)} in 3 anni e {f(don.cagr_pre)} l'anno nel 2004–2023, contro {f(rm.tot_3y)} e {f(rm.cagr_pre)} di RSI(2) sugli stessi due metalli. L'ORB a 30 minuti l'ho provato solo su Nasdaq e S&P 500: sul Nasdaq fa {f(orb.tot_3y_pct / 100)} in 3 anni, ma {f(orb.cagr_2004_2023 / 100)} l'anno nel 2004–2023.", "",
       "## Limiti", "", "- **Senno di poi:** la lista dei 13 si conosce solo adesso.", "- **50 € sono pochi:** il lotto minimo decide quali trade si aprono, quindi piccole differenze di rischio spostano molto il risultato.", "- **Nessuno stop** e spread in parte stimati. Il Nikkei usa il contratto in yen.",
       "- **Expert Advisor:** è stato provato nell'emulatore solo su S&P 500, Nasdaq, Dow, DAX e Nikkei, non su questi 13 insieme.", "", "Per riprodurre: `python scripts/indici_metalli.py dati/ .` e `python scripts/report_indici_metalli.py .`"]
 open(f"{repo}/INDICI_METALLI.md", "w").write("\n".join(o) + "\n")

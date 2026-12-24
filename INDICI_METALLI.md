@@ -203,7 +203,7 @@ Parti uguali e stesso livello di rischio (15% di volatilità annua sul 2004–20
 | Trend Donchian 55/20 long+short | −10,0% | −0,16 | −23% | −5,4% | −4,7% | −17,7% | +30,3% |
 | Trend Donchian 20/10 long+short | −25,2% | −0,61 | −31% | −8,9% | −8,7% | −28,3% | +4,8% |
 
-RSI(2) è la migliore. Sui soli metalli hanno reso di più le strategie che seguono il trend negli ultimi 3 anni, ma con risultati deboli nel 2004–2023. L'ORB a 30 minuti l'ho provato solo su Nasdaq e S&P 500: sul Nasdaq fa +43,4% in 3 anni, ma −2,3% l'anno nel 2004–2023.
+RSI(2) è la migliore. Sui soli metalli hanno reso di più le strategie che seguono il trend. La più regolare è il Donchian 55/20 solo long: +35,9% in 3 anni e +5,3% l'anno nel 2004–2023, contro +19,6% e +4,6% di RSI(2) sugli stessi due metalli. L'ORB a 30 minuti l'ho provato solo su Nasdaq e S&P 500: sul Nasdaq fa +43,4% in 3 anni, ma −2,3% l'anno nel 2004–2023.
 
 ## Limiti
 
