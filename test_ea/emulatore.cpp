@@ -1,8 +1,9 @@
-// Emulatore minimo di MetaTrader 4: compila il VERO file mql4/RSI2_ORB_4x.mq4 (incluso come membri di una struct, un'istanza
+// Emulatore minimo di MetaTrader 4: compila il VERO file mql4/RSI2_ORB_4x.mq4 o, con -DEA_TREND, mql4/RSI2_TREND.mq4 (incluso come membri di una struct, un'istanza
 // per grafico) e lo fa girare su piu' strumenti con un unico conto. Non sostituisce la compilazione in MetaEditor.
 // Ogni candela a 5 minuti diventa 4 prezzi: apertura, i due estremi, chiusura.
 // Uso: emulatore <cartella_csv> <capitale> <livello> <spread 0/1> <scenario> [chiave=valore ...]
 // Chiavi: simboli=SPX500+NAS100  rsi=2 (RischioRSI2Base)  orb=0 (AttivaORB)  minuti=60 (MinutiDopoApertura)  stop=3 (StopEmergenzaATR)  minlot=0.1
+//         trend=2 (RischioTrend, solo con -DEA_TREND)  lista=simboli_std.csv (altro elenco di strumenti)
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -30,7 +31,7 @@ const color clrRed = 0, clrGreen = 0, clrBlue = 0, clrOrange = 0;
 
 struct Barra { datetime t; double o, h, l, c; };
 struct Simbolo {
-  string nome; double spread; int digits; double contratto;   // spread = meta' spread + slippage, in punti di prezzo
+  string nome; double spread; int digits; double contratto; double marg = 0.05; string valuta = "USD"; const std::map<datetime, double> *cambio = nullptr;   // spread = meta' spread + slippage, in punti di prezzo
   std::vector<Barra> m5, d1;
   size_t i5 = 0, id = 0;      // barra corrente (in formazione) M5; numero di giornaliere chiuse
   Barra cur5{}, curD{}; bool ha5 = false, haD = false;
@@ -42,20 +43,22 @@ struct Ordine {
   datetime scattato = 0;
 };
 std::vector<Simbolo> S; std::vector<Ordine> O; int CUR = 0, SEL = -1; double CASH = 0; datetime ORA = 0;
-std::map<datetime, double> EURUSD; std::map<string, double> GV; bool SENZA_EU = false; int STAMPE = 0, FORZATE = 0, AVVISI = 0; double MINLOT = 0.01;
+std::map<string, std::map<datetime, double>> CAMBI; std::map<string, double> GV;   // CAMBI[valuta] = unita' di valuta per 1 euro
+ bool SENZA_EU = false; int STAMPE = 0, FORZATE = 0, AVVISI = 0; double MINLOT = 0.01;
 bool TRADE_OK = true; int LASTERR = 0; double STOPLEV = 0; bool LOG = false;
 #define Bid (S[CUR].bid)
 #define Ask (S[CUR].ask)
 #define Digits (S[CUR].digits)
 #define Point (std::pow(10.0, -S[CUR].digits))
 
-double fx(const Simbolo &s) { if (s.nome.rfind("DE30", 0) == 0) return 1.0; auto it = EURUSD.upper_bound(ORA); --it; return 1.0 / it->second; }
+double fx(const Simbolo &s) { if (!s.cambio) return 1.0; auto it = s.cambio->upper_bound(ORA); --it; return 1.0 / it->second; }
 Simbolo &sim(const string &n) { for (auto &s : S) if (s.nome == n) return s; abort(); }
 bool aperto(const Ordine &o) { return o.t1 == 0 && o.tipo <= OP_SELL; }
 double valore(const Ordine &o) { auto &s = sim(o.sym); double p = o.tipo == OP_BUY ? s.bid - o.prezzo : o.prezzo - s.ask; return p * o.lotti * s.contratto * fx(s); }
 double AccountEquity() { double e = CASH; for (auto &o : O) if (aperto(o)) e += valore(o) - o.swap; return e; }
-double margine(const Simbolo &s) { return (s.bid + s.ask) / 2 * s.contratto * fx(s) * 0.05; }
+double margine(const Simbolo &s) { return (s.bid + s.ask) / 2 * s.contratto * fx(s) * s.marg; }
 double usato() { double m = 0; for (auto &o : O) if (aperto(o)) m += o.lotti * margine(sim(o.sym)); return m; }
+double AccountMargin() { return usato(); }
 double AccountFreeMargin() { return AccountEquity() - usato(); }
 string AccountCurrency() { return "EUR"; }
 string Symbol() { return S[CUR].nome; }
@@ -164,20 +167,29 @@ int main(int argc, char **argv) {
   LOG = getenv("LOG") != nullptr;
   std::map<string, string> op;   // impostazioni dell'EA diverse da quelle predefinite
   for (int i = 6; i < argc; i++) { string a = argv[i]; size_t u = a.find('='); if (u == string::npos) return 1; op[a.substr(0, u)] = a.substr(u + 1); }
-  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "minlot") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
+  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "trend" && x.first != "lista" && x.first != "minlot") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
   if (op.count("minlot")) MINLOT = atof(op["minlot"].c_str());
   auto imposta = [&](EA &e) {
+#ifdef EA_TREND
+    e.RischioRSI2 = (op.count("rsi") ? atof(op["rsi"].c_str()) : 2.0) * livello;
+    e.RischioTrend = (op.count("trend") ? atof(op["trend"].c_str()) : 2.0) * livello;
+    e.AttivaRSI2 = e.RischioRSI2 > 0; e.AttivaTrend = e.RischioTrend > 0;
+    if (op.count("minuti")) e.MinutiDopoApertura = atoi(op["minuti"].c_str());
+#else
     e.Livello = livello;
     if (op.count("rsi")) e.RischioRSI2Base = atof(op["rsi"].c_str());
     if (op.count("orb")) e.AttivaORB = atoi(op["orb"].c_str()) != 0;
     if (op.count("minuti")) e.MinutiDopoApertura = atoi(op["minuti"].c_str());
     if (op.count("stop")) e.StopEmergenzaATR = atof(op["stop"].c_str());
+#endif
   };
   VIVO = (scen == "riavvii");
   if (scen == "stoplevel") STOPLEV = 200;
-  { std::ifstream i(dir + "/simboli.csv"); string r; while (std::getline(i, r)) { Simbolo s; char n[32]; double c; int d; sscanf(r.c_str(), "%31[^,],%lf,%d", n, &c, &d); s.nome = n; if (op.count("simboli") && ("+" + op["simboli"] + "+").find("+" + s.nome + "+") == string::npos) continue; s.spread = sp ? c : 0; s.digits = d; s.contratto = 1; s.m5 = leggi(dir + "/" + n + "_5.csv"); s.d1 = leggi(dir + "/" + n + "_D.csv");
+  { std::ifstream i(dir + "/" + (op.count("lista") ? op["lista"] : string("simboli.csv"))); string r; while (std::getline(i, r)) { Simbolo s; char n[32], v[8] = ""; double c, mg = 0.05, ct = 1; int d; sscanf(r.c_str(), "%31[^,],%lf,%d,%lf,%lf,%7s", n, &c, &d, &mg, &ct, v); s.nome = n; if (op.count("simboli") && ("+" + op["simboli"] + "+").find("+" + s.nome + "+") == string::npos) continue; s.spread = sp ? c : 0; s.digits = d; s.marg = mg; s.contratto = ct; s.valuta = v[0] ? v : s.nome == "DE30" ? "EUR" : "USD"; s.m5 = leggi(dir + "/" + n + "_5.csv"); s.d1 = leggi(dir + "/" + n + "_D.csv");
       std::ifstream w(dir + "/" + n + "_swap.csv"); while (std::getline(w, r)) { long long t; double l, h; sscanf(r.c_str(), "%lld,%lf,%lf", &t, &l, &h); s.swapL[t] = l; s.swapS[t] = h; } S.push_back(s); } }
-  { std::ifstream i(dir + "/eurusd.csv"); string r; while (std::getline(i, r)) { long long t; double x; sscanf(r.c_str(), "%lld,%lf", &t, &x); EURUSD[t] = x; } }
+  { std::ifstream i(dir + "/eurusd.csv"); string r; while (std::getline(i, r)) { long long t; double x; sscanf(r.c_str(), "%lld,%lf", &t, &x); CAMBI["USD"][t] = x; } }
+  { std::ifstream i(dir + "/cambi.csv"); string r; while (std::getline(i, r)) { char v[8]; long long t; double x; sscanf(r.c_str(), "%7[^,],%lld,%lf", v, &t, &x); CAMBI[v][t] = x; } }
+  for (auto &s : S) if (s.valuta != "EUR") { if (!CAMBI.count(s.valuta)) { std::cerr << "manca il cambio " << s.valuta << "\n"; return 1; } s.cambio = &CAMBI[s.valuta]; }
   datetime inizio = StringToTime("2023.12.11 00:00");
   std::vector<EA> ea(S.size());
   struct Ev { datetime t; int k; size_t i; int f; };
@@ -206,13 +218,20 @@ int main(int argc, char **argv) {
     if (ORA < inizio) continue;
     motore(e.k);
     double m = usato();
-    if (m > 0 && AccountEquity() < 0.5 * m) { FORZATE++; for (auto &o : O) if (aperto(o)) { auto &q = sim(o.sym); chiudi(o, o.tipo == OP_BUY ? q.bid : q.ask); } }
+    if (m > 0 && AccountEquity() < 0.5 * m) { FORZATE++; for (auto &o : O) if (aperto(o)) { auto &q = sim(o.sym); chiudi(o, o.tipo == OP_BUY ? q.bid : q.ask); }
+      struct tm t = tmv(ORA); printf("chiusura forzata il %04d-%02d-%02d %02d:%02d (ora del server), conto %.2f\n", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min, AccountEquity()); }
     if (scen == "riavvii" && avviato[e.k] && (e.i * 7 + e.f) % 97 == 0) { ea[e.k] = EA(); imposta(ea[e.k]); ea[e.k].OnInit(); }
     if (scen == "tardi" && TimeHour(ORA) < 19 && !(TimeHour(ORA) < 17)) continue;  // EA spento fra le 10:00 e le 12:00 di New York
-    if (!avviato[e.k]) { imposta(ea[e.k]); if (scen == "orb2") ea[e.k].SimboliORB = "NAS,SPX"; if (ea[e.k].OnInit() != 0) return 1; avviato[e.k] = true; }
+    if (!avviato[e.k]) { imposta(ea[e.k]); 
+#ifndef EA_TREND
+      if (scen == "orb2") ea[e.k].SimboliORB = "NAS,SPX";
+#endif
+      if (ea[e.k].OnInit() != 0) return 1; avviato[e.k] = true; }
     TRADE_OK = !(scen == "occupato" && (e.i + e.f) % 3);
     ea[e.k].OnTick();
+#ifndef EA_TREND
     if (!ea[e.k].g_avvisoOra.empty()) AVVISI++;
+#endif
   }
   curva << giornoEq << "," << AccountEquity() << "\n";
   std::ofstream f(dir + "/trade_" + scen + ".csv"); f.precision(12);

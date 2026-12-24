@@ -1,18 +1,13 @@
 """Traduce mql4/RSI2_ORB_4x.mq4 in un file includibile dal C++ (solo differenze di sintassi, nessuna di logica) e prepara i dati.
 Uso: python test_ea/prepara.py <cartella_dati> <cartella_repo> <cartella_lavoro>"""
-import os, re, sys
+import os, sys
 import pandas as pd
 data, repo, out = sys.argv[1:4]
-sys.path.insert(0, f"{repo}/scripts")
+sys.path.insert(0, f"{repo}/scripts"); sys.path.insert(0, f"{repo}/test_ea")
 import backtest as B, costs as K
+from traduci import traduci
 os.makedirs(out, exist_ok=True)
-s = open(f"{repo}/mql4/RSI2_ORB_4x.mq4").read()
-s = re.sub(r"^#property.*$", "", s, flags=re.M)
-s = re.sub(r"^input ", "", s, flags=re.M)
-s = re.sub(r"D'(\d+\.\d+\.\d+ \d+:\d+)'", r'StringToTime("\1")', s)
-s = s.replace("string nome = Symbol(), pezzi[];", "string nome = Symbol(); std::vector<string> pezzi;")
-s = re.sub(r"\bNULL\b", "nullptr", s)
-open(f"{out}/ea.inc", "w").write(s)
+open(f"{out}/ea.inc", "w").write(traduci(f"{repo}/mql4/RSI2_ORB_4x.mq4"))
 EPOCH = pd.Timestamp("1970-01-01")
 sec = lambda i: ((i - EPOCH) // pd.Timedelta(seconds=1))
 if not os.path.exists(f"{out}/simboli.csv"):

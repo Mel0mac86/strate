@@ -10,6 +10,8 @@ File: [`mql4/RSI2_ORB_4x.mq4`](mql4/RSI2_ORB_4x.mq4)
 
 **Configurazione più prudente:** per usare solo RSI(2) su S&P 500, Nasdaq e Dow con l'1% di rischio, carica `mql4/RSI2_3_indici_USA.set` nelle proprietà dell'EA. Prove e istruzioni sono in [PROVA_SOLIDA.md](PROVA_SOLIDA.md).
 
+**Secondo Expert Advisor:** `mql4/RSI2_TREND.mq4` usa RSI(2) su 11 indici, oro e rame, più un trend Donchian 55/20 su oro e rame. Istruzioni e metriche sono in [RSI2_TREND.md](RSI2_TREND.md).
+
 ## Le regole
 
 **RSI(2) mean reversion** (candele giornaliere, solo long):

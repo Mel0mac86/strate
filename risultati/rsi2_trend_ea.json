@@ -1,0 +1,173 @@
+[
+ {
+  "prova": "normale",
+  "rsi": 0.02,
+  "trend": 0.0,
+  "capitale": 50,
+  "finale": 244.23,
+  "forzate": 0,
+  "calo_max": -0.7057463241709295,
+  "trade": 354,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13,
+  "python": 353,
+  "comuni": 349,
+  "finale_python": 233.72436119752723
+ },
+ {
+  "prova": "normale",
+  "rsi": 0.02,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 169.75,
+  "forzate": 1,
+  "calo_max": -0.8137451227721608,
+  "trade": 358,
+  "doppi": 0,
+  "log": [
+   "chiusura forzata il 2025-04-07 03:26 (ora del server), conto 30.19"
+  ],
+  "strumenti": 13,
+  "python": 356,
+  "comuni": 353,
+  "finale_python": 168.57792440513842
+ },
+ {
+  "prova": "normale",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 197.23,
+  "forzate": 0,
+  "calo_max": -0.5002379714809967,
+  "trade": 318,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13,
+  "python": 319,
+  "comuni": 318,
+  "finale_python": 195.3582186543917
+ },
+ {
+  "prova": "riavvii",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 197.23,
+  "forzate": 0,
+  "calo_max": -0.5002379714809967,
+  "trade": 318,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13
+ },
+ {
+  "prova": "occupato",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 194.93,
+  "forzate": 0,
+  "calo_max": -0.5042290242981371,
+  "trade": 317,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13
+ },
+ {
+  "prova": "ritardo 60 minuti",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 161.39,
+  "forzate": 0,
+  "calo_max": -0.5281256338370397,
+  "trade": 311,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13
+ },
+ {
+  "prova": "broker normale",
+  "rsi": 0.02,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 58.44,
+  "forzate": 0,
+  "calo_max": -0.6540144871271623,
+  "trade": 83,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 5
+ },
+ {
+  "prova": "broker normale",
+  "rsi": 0.02,
+  "trend": 0.02,
+  "capitale": 1000,
+  "finale": 1245.24,
+  "forzate": 1,
+  "calo_max": -0.8340064980569535,
+  "trade": 350,
+  "doppi": 0,
+  "log": [
+   "chiusura forzata il 2025-04-07 10:03 (ora del server), conto 416.90"
+  ],
+  "strumenti": 13
+ },
+ {
+  "prova": "broker normale",
+  "rsi": 0.02,
+  "trend": 0.02,
+  "capitale": 5000,
+  "finale": 13207.37,
+  "forzate": 1,
+  "calo_max": -0.8064665892886752,
+  "trade": 369,
+  "doppi": 0,
+  "log": [
+   "chiusura forzata il 2025-04-07 09:18 (ora del server), conto 2607.98"
+  ],
+  "strumenti": 13
+ },
+ {
+  "prova": "broker normale",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 50,
+  "finale": 62.26,
+  "forzate": 0,
+  "calo_max": -0.2805022480128012,
+  "trade": 53,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 3
+ },
+ {
+  "prova": "broker normale",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 1000,
+  "finale": 4026.11,
+  "forzate": 0,
+  "calo_max": -0.591428825979464,
+  "trade": 373,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13
+ },
+ {
+  "prova": "broker normale",
+  "rsi": 0.01,
+  "trend": 0.02,
+  "capitale": 5000,
+  "finale": 19835.34,
+  "forzate": 0,
+  "calo_max": -0.5695452002081104,
+  "trade": 376,
+  "doppi": 0,
+  "log": [],
+  "strumenti": 13
+ }
+]

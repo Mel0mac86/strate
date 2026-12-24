@@ -26,7 +26,9 @@ REPOS = {
     "LTCUSD": "OANDA_LTCUSD_Litecoin", "BCHUSD": "OANDA_BCHUSD_Bitcoin-Cash",
     "EURAUD": "OANDA_EURAUD_EURAUD", "EURCHF": "OANDA_EURCHF_EURCHF", "EURHKD": "OANDA_EURHKD_EURHKD", "EURSGD": "OANDA_EURSGD_EURSGD",
 }
-INTRADAY = ["SPX500", "NAS100", "US30", "DE30", "JP225", "XAUUSD", "EURUSD", "GBPUSD"]
+INTRADAY = ["SPX500", "NAS100", "US30", "DE30", "JP225", "XAUUSD", "EURUSD", "GBPUSD",
+            # usati solo da test_ea/prepara_trend.py
+            "HK33", "NL25", "EU50", "ES35", "US2000", "CHINAH", "XCUUSD", "JP225Y"]
 INTRADAY_STORICO = ["SPX500", "NAS100"]
 BASE = "https://huggingface.co"
 

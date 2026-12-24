@@ -1,0 +1,15 @@
+RischioRSI2=1.0
+RischioTrend=2.0
+TolleranzaLottoMinimo=3.0
+PeriodoATR=20
+AttivaRSI2=1
+PeriodoRSI=2
+SogliaRSI=10.0
+SMATrend=200
+SMAUscita=5
+AttivaTrend=1
+SimboliTrend=XAU,GOLD,XCU,COPPER
+GiorniIngresso=55
+GiorniUscita=20
+MinutiDopoApertura=0
+MaxRitardoIngresso=180
