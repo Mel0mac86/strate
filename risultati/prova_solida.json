@@ -1,0 +1,166 @@
+{
+ "caso": {
+  "vero": 0.24466391696579576,
+  "medio": 0.03225366591808356,
+  "p95": 0.1495180952369585,
+  "p99": 0.19801630639616893,
+  "quota_meglio": 0.0012592192840438928,
+  "trade": 585,
+  "prove": 5559
+ },
+ "leva": {
+  "media": 3.2429377970898483,
+  "massima": 9.943824162457485,
+  "giorno": "2017-09-27",
+  "quota_oltre_5": 0.0343376535936711,
+  "giorno_peggiore_mercato": -0.12092725791331915
+ },
+ "oggi": {
+  "SPX500": {
+   "atr_eur": 149.77981753655777,
+   "atr_2023_eur": 34.62968125638878
+  },
+  "NAS100": {
+   "atr_eur": 825.9443690889841,
+   "atr_2023_eur": 182.45980856797703
+  },
+  "US30": {
+   "atr_eur": 836.0662591278174,
+   "atr_2023_eur": 236.8181395781059
+  }
+ },
+ "scenari": {
+  "1": {
+   "mediano": 0.12240518233623687,
+   "p5": -0.2502287568534658,
+   "p95": 0.5190875435367388,
+   "perdita": 0.2856,
+   "meta": 0.0295,
+   "dd_mediano": -0.1680671030908606,
+   "dd_p5": -0.44341302400244487
+  },
+  "5": {
+   "mediano": 0.6515489804193728,
+   "p5": -0.2926953353312308,
+   "p95": 2.4973926444924484,
+   "perdita": 0.1601,
+   "meta": 0.0891,
+   "dd_mediano": -0.3637600899632454,
+   "dd_p5": -0.6350907998170957
+  }
+ },
+ "ea": [
+  {
+   "prova": "Standard",
+   "capitale": 50,
+   "finale": 65.78,
+   "forzate": 0,
+   "trade": 58,
+   "vincenti": 0.8448275862068966,
+   "calo_max": -0.4180558058856061,
+   "doppi": 0
+  },
+  {
+   "prova": "Standard",
+   "capitale": 1000,
+   "finale": 2011.74,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.26076946948319546,
+   "doppi": 0
+  },
+  {
+   "prova": "Attesa di 15 minuti",
+   "capitale": 1000,
+   "finale": 1955.94,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.26407355228786933,
+   "doppi": 0
+  },
+  {
+   "prova": "Attesa di 60 minuti",
+   "capitale": 1000,
+   "finale": 1983.85,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.26621773288439954,
+   "doppi": 0
+  },
+  {
+   "prova": "Attesa di 150 minuti",
+   "capitale": 1000,
+   "finale": 1866.0,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.27046442659295733,
+   "doppi": 0
+  },
+  {
+   "prova": "riavvii",
+   "capitale": 1000,
+   "finale": 2011.74,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.26076946948319546,
+   "doppi": 0
+  },
+  {
+   "prova": "occupato",
+   "capitale": 1000,
+   "finale": 2064.11,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.2573537377136792,
+   "doppi": 0
+  },
+  {
+   "prova": "File .set",
+   "capitale": 1000,
+   "finale": 1414.27,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.12863579453023188,
+   "doppi": 0
+  },
+  {
+   "prova": "File .set",
+   "capitale": 10000,
+   "finale": 14592.01,
+   "forzate": 0,
+   "trade": 102,
+   "vincenti": 0.7647058823529411,
+   "calo_max": -0.13643832845983372,
+   "doppi": 0
+  }
+ ],
+ "confronto": [
+  {
+   "capitale": 50,
+   "python": 58,
+   "ea": 58,
+   "comuni": 58,
+   "finale_python": 65.08676080959127,
+   "finale_ea": 65.78,
+   "dd_python": -0.42741895621220805,
+   "dd_ea": -0.4180558058856061
+  },
+  {
+   "capitale": 1000,
+   "python": 102,
+   "ea": 102,
+   "comuni": 102,
+   "finale_python": 1990.2168607471763,
+   "finale_ea": 2011.74,
+   "dd_python": -0.26577710453900405,
+   "dd_ea": -0.26076946948319546
+  }
+ ]
+}

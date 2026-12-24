@@ -1,0 +1,15 @@
+Livello=1.0
+RischioRSI2Base=1.0
+TolleranzaLottoMinimo=3.0
+AttivaRSI2=1
+PeriodoRSI=2
+SogliaRSI=10.0
+SMATrend=200
+SMAUscita=5
+PeriodoATR=20
+StopEmergenzaATR=0.0
+MinutiDopoApertura=0
+MaxRitardoIngresso=180
+AttivaORB=0
+OffsetServerNY=7
+ServerOraLegaleUE=0

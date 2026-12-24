@@ -20,6 +20,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Tutti gli anni: [TUTTI_GLI_ANNI.md](TUTTI_GLI_ANNI.md)**: metriche totali e anno per anno dal 2003 al 2026 della configurazione più redditizia e della più solida.
 
+**Prova della strategia più solida: [PROVA_SOLIDA.md](PROVA_SOLIDA.md)**: costi, partenze, parametri, ingressi a caso, leva, capitale minimo ed Expert Advisor in emulatore, con le istruzioni per la demo.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026

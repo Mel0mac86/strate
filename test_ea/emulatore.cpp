@@ -1,7 +1,8 @@
 // Emulatore minimo di MetaTrader 4: compila il VERO file mql4/RSI2_ORB_4x.mq4 (incluso come membri di una struct, un'istanza
 // per grafico) e lo fa girare su piu' strumenti con un unico conto. Non sostituisce la compilazione in MetaEditor.
 // Ogni candela a 5 minuti diventa 4 prezzi: apertura, i due estremi, chiusura.
-// Uso: emulatore <cartella_csv> <capitale> <livello> <spread 0/1> <scenario>
+// Uso: emulatore <cartella_csv> <capitale> <livello> <spread 0/1> <scenario> [chiave=valore ...]
+// Chiavi: simboli=SPX500+NAS100  rsi=2 (RischioRSI2Base)  orb=0 (AttivaORB)  minuti=60 (MinutiDopoApertura)  stop=3 (StopEmergenzaATR)  minlot=0.1
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -161,9 +162,20 @@ std::vector<Barra> leggi(const string &f) { std::vector<Barra> v; std::ifstream 
 int main(int argc, char **argv) {
   string dir = argv[1]; CASH = atof(argv[2]); double livello = atof(argv[3]); bool sp = atoi(argv[4]); string scen = argc > 5 ? argv[5] : "base";
   LOG = getenv("LOG") != nullptr;
+  std::map<string, string> op;   // impostazioni dell'EA diverse da quelle predefinite
+  for (int i = 6; i < argc; i++) { string a = argv[i]; size_t u = a.find('='); if (u == string::npos) return 1; op[a.substr(0, u)] = a.substr(u + 1); }
+  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "minlot") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
+  if (op.count("minlot")) MINLOT = atof(op["minlot"].c_str());
+  auto imposta = [&](EA &e) {
+    e.Livello = livello;
+    if (op.count("rsi")) e.RischioRSI2Base = atof(op["rsi"].c_str());
+    if (op.count("orb")) e.AttivaORB = atoi(op["orb"].c_str()) != 0;
+    if (op.count("minuti")) e.MinutiDopoApertura = atoi(op["minuti"].c_str());
+    if (op.count("stop")) e.StopEmergenzaATR = atof(op["stop"].c_str());
+  };
   VIVO = (scen == "riavvii");
   if (scen == "stoplevel") STOPLEV = 200;
-  { std::ifstream i(dir + "/simboli.csv"); string r; while (std::getline(i, r)) { Simbolo s; char n[32]; double c; int d; sscanf(r.c_str(), "%31[^,],%lf,%d", n, &c, &d); s.nome = n; s.spread = sp ? c : 0; s.digits = d; s.contratto = 1; s.m5 = leggi(dir + "/" + n + "_5.csv"); s.d1 = leggi(dir + "/" + n + "_D.csv");
+  { std::ifstream i(dir + "/simboli.csv"); string r; while (std::getline(i, r)) { Simbolo s; char n[32]; double c; int d; sscanf(r.c_str(), "%31[^,],%lf,%d", n, &c, &d); s.nome = n; if (op.count("simboli") && ("+" + op["simboli"] + "+").find("+" + s.nome + "+") == string::npos) continue; s.spread = sp ? c : 0; s.digits = d; s.contratto = 1; s.m5 = leggi(dir + "/" + n + "_5.csv"); s.d1 = leggi(dir + "/" + n + "_D.csv");
       std::ifstream w(dir + "/" + n + "_swap.csv"); while (std::getline(w, r)) { long long t; double l, h; sscanf(r.c_str(), "%lld,%lf,%lf", &t, &l, &h); s.swapL[t] = l; s.swapS[t] = h; } S.push_back(s); } }
   { std::ifstream i(dir + "/eurusd.csv"); string r; while (std::getline(i, r)) { long long t; double x; sscanf(r.c_str(), "%lld,%lf", &t, &x); EURUSD[t] = x; } }
   datetime inizio = StringToTime("2023.12.11 00:00");
@@ -195,9 +207,9 @@ int main(int argc, char **argv) {
     motore(e.k);
     double m = usato();
     if (m > 0 && AccountEquity() < 0.5 * m) { FORZATE++; for (auto &o : O) if (aperto(o)) { auto &q = sim(o.sym); chiudi(o, o.tipo == OP_BUY ? q.bid : q.ask); } }
-    if (scen == "riavvii" && avviato[e.k] && (e.i * 7 + e.f) % 97 == 0) { ea[e.k] = EA(); ea[e.k].Livello = livello; ea[e.k].OnInit(); }
+    if (scen == "riavvii" && avviato[e.k] && (e.i * 7 + e.f) % 97 == 0) { ea[e.k] = EA(); imposta(ea[e.k]); ea[e.k].OnInit(); }
     if (scen == "tardi" && TimeHour(ORA) < 19 && !(TimeHour(ORA) < 17)) continue;  // EA spento fra le 10:00 e le 12:00 di New York
-    if (!avviato[e.k]) { ea[e.k].Livello = livello; if (scen == "orb2") ea[e.k].SimboliORB = "NAS,SPX"; if (ea[e.k].OnInit() != 0) return 1; avviato[e.k] = true; }
+    if (!avviato[e.k]) { imposta(ea[e.k]); if (scen == "orb2") ea[e.k].SimboliORB = "NAS,SPX"; if (ea[e.k].OnInit() != 0) return 1; avviato[e.k] = true; }
     TRADE_OK = !(scen == "occupato" && (e.i + e.f) % 3);
     ea[e.k].OnTick();
     if (!ea[e.k].g_avvisoOra.empty()) AVVISI++;

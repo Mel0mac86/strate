@@ -45,8 +45,9 @@ def conto(a, anti=None):
          "Rischio medio a trade": float(np.mean([x[2] for x in c.rischio_pct])) if c.rischio_pct else np.nan}
     if len(T):
         # posizioni aperte insieme: conteggio dei trade aperti giorno per giorno
-        gg = eq.index[1:]
-        m["Massimo di posizioni insieme"] = int(max(((T.entrata <= g) & (T.uscita > g)).sum() for g in gg))
+        gg = eq.index[1:].values
+        aperti = np.searchsorted(np.sort(T.entrata.values), gg, "right") - np.searchsorted(np.sort(T.uscita.values), gg, "right")
+        m["Massimo di posizioni insieme"] = int(aperti.max())
     return (m, T, eq) if dettagli else m
 
 

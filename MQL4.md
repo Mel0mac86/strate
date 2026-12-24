@@ -8,6 +8,8 @@ File: [`mql4/RSI2_ORB_4x.mq4`](mql4/RSI2_ORB_4x.mq4)
 
 **Versione 2.00.** La logica è stata provata in un emulatore di MT4 (`test_ea/`) e riproduce i trade del backtest. **Non è ancora stato compilato in MetaEditor**, che qui non è disponibile. Se hai già installato la prima versione, sostituiscila: aveva difetti seri, elencati in [REVISIONE.md](REVISIONE.md).
 
+**Configurazione più prudente:** per usare solo RSI(2) su S&P 500, Nasdaq e Dow con l'1% di rischio, carica `mql4/RSI2_3_indici_USA.set` nelle proprietà dell'EA. Prove e istruzioni sono in [PROVA_SOLIDA.md](PROVA_SOLIDA.md).
+
 ## Le regole
 
 **RSI(2) mean reversion** (candele giornaliere, solo long):
