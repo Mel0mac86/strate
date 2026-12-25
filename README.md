@@ -48,6 +48,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Trailing stop: [TRAILING_STOP.md](TRAILING_STOP.md)**: 83 trailing diversi su B 2% + zona di rumore 4%, l'uscita sul prezzo medio della giornata e il conto da 50 €.
 
+**Le 5 idee di Grok: [IDEE_GROK.md](IDEE_GROK.md)**: rischio per ora, filtro di volatilità, isteresi, conferma dell'altro indice e uscita in due stadi, provate su B 2% + zona di rumore 4%.
+
 **Expert Advisor MT4, strategia B 2% + zona di rumore 4%: [B_ZONA_RUMORE.md](B_ZONA_RUMORE.md)** (`mql4/B_ZONA_RUMORE.mq4`): installazione, capitale minimo, metriche e prove.
 
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
