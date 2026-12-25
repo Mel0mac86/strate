@@ -42,7 +42,7 @@ Differenza con la strategia com'è ora, in ATR (escursioni medie giornaliere). I
 2. **Filtro di volatilità su B: no.** Negli ultimi 5 anni avrebbe tolto 5 trade che insieme guadagnavano 4,5 ATR. Le 8 perdite peggiori sono arrivate con volatilità normale: ATR20/ATR60 fra 0,97 e 1,12, quindi il filtro non ne avrebbe evitata nessuna. La versione più severa (2b, con 1,2) supera la selezione, ma negli ultimi 5 anni peggiora.
 3. **Isteresi in uscita: passa, ma non basta.** Bene nel 2004–2012, poi il vantaggio si riduce fino a +0,6 ATR in 5 anni. Nell'ultimo anno 50 € diventano 49,09 € invece di 61,64 €.
 4. **Conferma dell'altro indice: no.** Alza il profit factor, ma nel 2013–2021 rendeva meno a parità di rischio. Con 50 €, inoltre, dimezzare il rischio fa saltare più trade per il lotto minimo.
-5. **B in due stadi: quasi.** Migliora nel 2013–2021 e dopo, peggiora di poco nel 2004–2012. Il 408,54 € da 50 € è gonfiato: il simulatore apre due mezze posizioni, ognuna arrotondata al lotto minimo, e su B finisce per aprire dal 13% al 45% in più. Con 10.000 €, dove questo effetto quasi sparisce, il guadagno passa da 62.885 € a 69.570 €, come l'uscita sul prezzo medio (70.957 €).
+5. **B in due stadi: quasi.** Migliora nel 2013–2021 e dopo, peggiora di poco nel 2004–2012. Il 408,54 € da 50 € è gonfiato: il simulatore apre due mezze posizioni, ognuna arrotondata al lotto minimo, e su B finisce per aprire dal 14% al 45% in più, secondo l'anno. Con 10.000 €, dove questo effetto quasi sparisce, il guadagno passa da 62.885 € a 69.570 €, come l'uscita sul prezzo medio (70.957 €).
 
 ## Sul conto
 
