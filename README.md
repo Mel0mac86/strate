@@ -36,6 +36,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Strategia B al 4% con antimartingala: [B_ANTIMARTINGALA.md](B_ANTIMARTINGALA.md)**: 6 varianti contro il rischio fisso, fino a 22 anni.
 
+**Strategia B al 4% con martingala: [B_MARTINGALA.md](B_MARTINGALA.md)**: 6 varianti e prova su 205 periodi di 5 anni dal 2004.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
