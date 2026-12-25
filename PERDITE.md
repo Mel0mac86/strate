@@ -114,6 +114,8 @@ Somma dei risultati in ATR; fra parentesi la differenza con la strategia com'è 
 
 L'unica che migliorava in tutte e due le metà del 2004–2021 è lo stop a 0,25 ATR sulla zona, e negli ultimi 5 anni ha peggiorato.
 
+Altri tipi di trailing stop, anche su B, sono in [TRAILING_STOP.md](TRAILING_STOP.md): lì una variante migliora di poco.
+
 ## Sul conto da 50 €
 
 | Variante | 5 anni | Calo 5 anni | 3 anni | Ultimo anno | 22 anni (teorico) | Mediana di 69 conti da 5 anni | Batte la versione attuale |
