@@ -1,0 +1,181 @@
+{
+ "migliorata": {
+  "nome": "ORB 60 minuti, gap, volatilità alta, stop a metà range",
+  "mercato": "Nasdaq + S&P 500",
+  "par": "(60, 'gap', 'ogni range', 'volatilità alta', None, 0.5)"
+ },
+ "stress": [
+  {
+   "prova": "Normale",
+   "trade_prima": 5007,
+   "pf_prima": 1.2421037752010382,
+   "media_prima": 0.02310020018671019,
+   "vincenti_prima": 0.39185140802875973,
+   "t_prima": 4.936486221332037,
+   "trade_dopo": 1446,
+   "pf_dopo": 1.2243769362982115,
+   "media_dopo": 0.019772495439208778,
+   "vincenti_dopo": 0.40594744121715076,
+   "t_dopo": 2.385917644981433
+  },
+  {
+   "prova": "Costi doppi",
+   "trade_prima": 5007,
+   "pf_prima": 1.1382706814015289,
+   "media_prima": 0.013975648426984358,
+   "vincenti_prima": 0.3742760135809866,
+   "t_prima": 2.9868005864156446,
+   "trade_dopo": 1446,
+   "pf_dopo": 1.126978203149843,
+   "media_dopo": 0.011811779970566295,
+   "vincenti_dopo": 0.38381742738589214,
+   "t_dopo": 1.425124851859151
+  },
+  {
+   "prova": "Costi tripli",
+   "trade_prima": 5007,
+   "pf_prima": 1.0453734220147597,
+   "media_prima": 0.0048510966672585315,
+   "vincenti_prima": 0.3588975434391851,
+   "t_prima": 1.0366428326523018,
+   "trade_dopo": 1446,
+   "pf_dopo": 1.039256236831053,
+   "media_dopo": 0.0038510645019238154,
+   "vincenti_dopo": 0.36583679114799444,
+   "t_dopo": 0.4645193379922249
+  },
+  {
+   "prova": "5 minuti di ritardo",
+   "trade_prima": 5007,
+   "pf_prima": 1.1760475180730736,
+   "media_prima": 0.017027701392546724,
+   "vincenti_prima": 0.4224086279209107,
+   "t_prima": 3.7230860754753055,
+   "trade_dopo": 1446,
+   "pf_dopo": 1.1458344474716058,
+   "media_dopo": 0.013019807111771602,
+   "vincenti_dopo": 0.43084370677731676,
+   "t_dopo": 1.6405647893745128
+  },
+  {
+   "prova": "15 minuti di ritardo",
+   "trade_prima": 5007,
+   "pf_prima": 1.1551170984196124,
+   "media_prima": 0.014912764472743777,
+   "vincenti_prima": 0.44317954863191533,
+   "t_prima": 3.3267886407779828,
+   "trade_dopo": 1446,
+   "pf_dopo": 1.2016857100986635,
+   "media_dopo": 0.017188144849881237,
+   "vincenti_dopo": 0.4778699861687414,
+   "t_dopo": 2.1894000589488813
+  },
+  {
+   "prova": "Costi fissi in punti",
+   "trade_prima": 5007,
+   "pf_prima": 0.8580420609674714,
+   "media_prima": -0.017333969405345956,
+   "vincenti_prima": 0.32574395845815857,
+   "t_prima": -3.689618765911283,
+   "trade_dopo": 1446,
+   "pf_dopo": 1.2034834369702865,
+   "media_dopo": 0.01811877732326748,
+   "vincenti_dopo": 0.4024896265560166,
+   "t_dopo": 2.1868558948792574
+  }
+ ],
+ "correlazione": -0.08282670271672399,
+ "vicini": [
+  {
+   "mult": 0.5,
+   "giorni": 14,
+   "minuti": 30,
+   "prima": 1.0371411145580847,
+   "dopo": 1.0341450521875393
+  },
+  {
+   "mult": 1,
+   "giorni": 14,
+   "minuti": 30,
+   "prima": 1.1291378220004546,
+   "dopo": 1.1699321351907392
+  },
+  {
+   "mult": 1.25,
+   "giorni": 14,
+   "minuti": 30,
+   "prima": 1.1882147487989805,
+   "dopo": 1.1459742072116232
+  },
+  {
+   "mult": 1.75,
+   "giorni": 14,
+   "minuti": 30,
+   "prima": 1.262409493644211,
+   "dopo": 1.151090353899446
+  },
+  {
+   "mult": 2,
+   "giorni": 14,
+   "minuti": 30,
+   "prima": 1.2280285010559735,
+   "dopo": 1.125263520440783
+  },
+  {
+   "mult": 2.5,
+   "giorni": 14,
+   "minuti": 30,
+   "prima": 1.1614484702646337,
+   "dopo": 1.227967116261768
+  },
+  {
+   "mult": 1.5,
+   "giorni": 5,
+   "minuti": 30,
+   "prima": 1.1653762476819163,
+   "dopo": 1.1759124322115548
+  },
+  {
+   "mult": 1.5,
+   "giorni": 10,
+   "minuti": 30,
+   "prima": 1.2062663864796253,
+   "dopo": 1.206305335491055
+  },
+  {
+   "mult": 1.5,
+   "giorni": 30,
+   "minuti": 30,
+   "prima": 1.2628580369007025,
+   "dopo": 1.2001198362039227
+  },
+  {
+   "mult": 1.5,
+   "giorni": 60,
+   "minuti": 30,
+   "prima": 1.302290294973957,
+   "dopo": 1.1184860140325534
+  },
+  {
+   "mult": 1.5,
+   "giorni": 14,
+   "minuti": 5,
+   "prima": 1.0397233994865682,
+   "dopo": 1.039806161026884
+  },
+  {
+   "mult": 1.5,
+   "giorni": 14,
+   "minuti": 15,
+   "prima": 1.2104334508021994,
+   "dopo": 1.139731165459486
+  },
+  {
+   "mult": 1.5,
+   "giorni": 14,
+   "minuti": 60,
+   "prima": 1.2243642788643516,
+   "dopo": 1.272205991219509
+  }
+ ]
+}

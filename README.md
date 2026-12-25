@@ -42,6 +42,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Più guadagno negli ultimi 2 anni: [DUE_ANNI.md](DUE_ANNI.md)**: 844 combinazioni a 4 livelli di rischio, con controllo su altri periodi e sull'ordine dei trade.
 
+**ORB contro strategia B: [ORB_CONTRO_B.md](ORB_CONTRO_B.md)**: ORB classica, 588 varianti scelte sul 2004-2021 e verificate sugli ultimi 5 anni, zona di rumore, conti da soli e insieme a B.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026
