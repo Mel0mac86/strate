@@ -1,9 +1,10 @@
-// Emulatore minimo di MetaTrader 4: compila il VERO file mql4/RSI2_ORB_4x.mq4 o, con -DEA_TREND, mql4/RSI2_TREND.mq4 (incluso come membri di una struct, un'istanza
+// Emulatore minimo di MetaTrader 4: compila il VERO file mql4/RSI2_ORB_4x.mq4 o, con -DEA_TREND, mql4/RSI2_TREND.mq4 o, con -DEA_ZONA, mql4/B_ZONA_RUMORE.mq4 (incluso come membri di una struct, un'istanza
 // per grafico) e lo fa girare su piu' strumenti con un unico conto. Non sostituisce la compilazione in MetaEditor.
 // Ogni candela a 5 minuti diventa 4 prezzi: apertura, i due estremi, chiusura.
 // Uso: emulatore <cartella_csv> <capitale> <livello> <spread 0/1> <scenario> [chiave=valore ...]
 // Chiavi: simboli=SPX500+NAS100  rsi=2 (RischioRSI2Base)  orb=0 (AttivaORB)  minuti=60 (MinutiDopoApertura)  stop=3 (StopEmergenzaATR)  minlot=0.1
-//         trend=2 (RischioTrend, solo con -DEA_TREND)  lista=simboli_std.csv (altro elenco di strumenti)
+//         solo con -DEA_ZONA: rsi = RischioB, zona=4 (RischioZona), stopb=0 e stopz=0 (stop di emergenza), ue=1 (ServerOraLegaleUE), offset=7, maxspread=0.03
+//         inizio=2021.12.11 (prima giornata)  veloce=1 (chiama l'EA solo all'apertura e alla chiusura di ogni candela M5)  trend=2 (RischioTrend, solo con -DEA_TREND)  lista=simboli_std.csv (altro elenco di strumenti)
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -108,7 +109,8 @@ const Barra *barra(int per, int i) {
   if (!s.haD) return nullptr; if (i == 0) return &s.curD; long k = (long)s.id - i; return k >= 0 ? &s.d1[k] : nullptr;
 }
 #define SERIE(N, F) auto N(const void *, int per, int i) -> decltype(Barra::F) { auto b = barra(per, i); return b ? b->F : 0; }
-SERIE(iTime, t) SERIE(iHigh, h) SERIE(iLow, l) SERIE(iClose, c)
+template <size_t N> void ArrayInitialize(double (&a)[N], double v) { std::fill(a, a + N, v); }
+SERIE(iTime, t) SERIE(iOpen, o) SERIE(iHigh, h) SERIE(iLow, l) SERIE(iClose, c)
 int iBars(const void *, int) { return (int)S[CUR].id + 1; }
 double iMA(const void *, int per, int n, int, int, int, int sh) { double x = 0; for (int i = sh; i < sh + n; i++) x += iClose(nullptr, per, i); return x / n; }
 double MarketInfo(const string &n, int m) {
@@ -167,7 +169,7 @@ int main(int argc, char **argv) {
   LOG = getenv("LOG") != nullptr;
   std::map<string, string> op;   // impostazioni dell'EA diverse da quelle predefinite
   for (int i = 6; i < argc; i++) { string a = argv[i]; size_t u = a.find('='); if (u == string::npos) return 1; op[a.substr(0, u)] = a.substr(u + 1); }
-  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "trend" && x.first != "lista" && x.first != "minlot") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
+  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "trend" && x.first != "lista" && x.first != "minlot" && x.first != "zona" && x.first != "stopb" && x.first != "stopz" && x.first != "ue" && x.first != "offset" && x.first != "maxspread" && x.first != "inizio" && x.first != "veloce") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
   if (op.count("minlot")) MINLOT = atof(op["minlot"].c_str());
   auto imposta = [&](EA &e) {
 #ifdef EA_TREND
@@ -175,6 +177,16 @@ int main(int argc, char **argv) {
     e.RischioTrend = (op.count("trend") ? atof(op["trend"].c_str()) : 2.0) * livello;
     e.AttivaRSI2 = e.RischioRSI2 > 0; e.AttivaTrend = e.RischioTrend > 0;
     if (op.count("minuti")) e.MinutiDopoApertura = atoi(op["minuti"].c_str());
+#elif defined(EA_ZONA)
+    e.RischioB = (op.count("rsi") ? atof(op["rsi"].c_str()) : 2.0) * livello;
+    e.RischioZona = (op.count("zona") ? atof(op["zona"].c_str()) : 4.0) * livello;
+    e.AttivaB = e.RischioB > 0; e.AttivaZona = e.RischioZona > 0;
+    if (op.count("minuti")) e.MinutiDopoApertura = atoi(op["minuti"].c_str());
+    if (op.count("stopb")) e.StopEmergenzaB = atof(op["stopb"].c_str());
+    if (op.count("stopz")) e.StopEmergenzaZona = atof(op["stopz"].c_str());
+    if (op.count("ue")) e.ServerOraLegaleUE = atoi(op["ue"].c_str()) != 0;
+    if (op.count("offset")) e.OffsetServerNY = atoi(op["offset"].c_str());
+    if (op.count("maxspread")) e.MaxSpreadZona = atof(op["maxspread"].c_str());
 #else
     e.Livello = livello;
     if (op.count("rsi")) e.RischioRSI2Base = atof(op["rsi"].c_str());
@@ -183,15 +195,15 @@ int main(int argc, char **argv) {
     if (op.count("stop")) e.StopEmergenzaATR = atof(op["stop"].c_str());
 #endif
   };
-  VIVO = (scen == "riavvii");
+  VIVO = (scen == "riavvii" || scen == "vivo");
   if (scen == "stoplevel") STOPLEV = 200;
   { std::ifstream i(dir + "/" + (op.count("lista") ? op["lista"] : string("simboli.csv"))); string r; while (std::getline(i, r)) { Simbolo s; char n[32], v[8] = ""; double c, mg = 0.05, ct = 1; int d; sscanf(r.c_str(), "%31[^,],%lf,%d,%lf,%lf,%7s", n, &c, &d, &mg, &ct, v); s.nome = n; if (op.count("simboli") && ("+" + op["simboli"] + "+").find("+" + s.nome + "+") == string::npos) continue; s.spread = sp ? c : 0; s.digits = d; s.marg = mg; s.contratto = ct; s.valuta = v[0] ? v : s.nome == "DE30" ? "EUR" : "USD"; s.m5 = leggi(dir + "/" + n + "_5.csv"); s.d1 = leggi(dir + "/" + n + "_D.csv");
       std::ifstream w(dir + "/" + n + "_swap.csv"); while (std::getline(w, r)) { long long t; double l, h; sscanf(r.c_str(), "%lld,%lf,%lf", &t, &l, &h); s.swapL[t] = l; s.swapS[t] = h; } S.push_back(s); } }
   { std::ifstream i(dir + "/eurusd.csv"); string r; while (std::getline(i, r)) { long long t; double x; sscanf(r.c_str(), "%lld,%lf", &t, &x); CAMBI["USD"][t] = x; } }
   { std::ifstream i(dir + "/cambi.csv"); string r; while (std::getline(i, r)) { char v[8]; long long t; double x; sscanf(r.c_str(), "%7[^,],%lld,%lf", v, &t, &x); CAMBI[v][t] = x; } }
   for (auto &s : S) if (s.valuta != "EUR") { if (!CAMBI.count(s.valuta)) { std::cerr << "manca il cambio " << s.valuta << "\n"; return 1; } s.cambio = &CAMBI[s.valuta]; }
-  datetime inizio = StringToTime("2023.12.11 00:00");
-  std::vector<EA> ea(S.size());
+  datetime inizio = StringToTime((op.count("inizio") ? op["inizio"] : string("2023.12.11")) + " 00:00");
+  std::vector<EA> ea(S.size()); const bool veloce = op.count("veloce");
   struct Ev { datetime t; int k; size_t i; int f; };
   std::vector<Ev> ev;
   for (size_t k = 0; k < S.size(); k++) for (size_t i = 0; i < S[k].m5.size(); i++) for (int f = 0; f < 4; f++) { const int sec[4] = {0, 100, 200, 299}; ev.push_back({S[k].m5[i].t + sec[f], (int)k, i, f}); }
@@ -223,11 +235,12 @@ int main(int argc, char **argv) {
     if (scen == "riavvii" && avviato[e.k] && (e.i * 7 + e.f) % 97 == 0) { ea[e.k] = EA(); imposta(ea[e.k]); ea[e.k].OnInit(); }
     if (scen == "tardi" && TimeHour(ORA) < 19 && !(TimeHour(ORA) < 17)) continue;  // EA spento fra le 10:00 e le 12:00 di New York
     if (!avviato[e.k]) { imposta(ea[e.k]); 
-#ifndef EA_TREND
+#if !defined(EA_TREND) && !defined(EA_ZONA)
       if (scen == "orb2") ea[e.k].SimboliORB = "NAS,SPX";
 #endif
       if (ea[e.k].OnInit() != 0) return 1; avviato[e.k] = true; }
     TRADE_OK = !(scen == "occupato" && (e.i + e.f) % 3);
+    if (veloce && (e.f == 1 || e.f == 2)) continue;   // stop e chiusure forzate vengono comunque controllati a ogni prezzo
     ea[e.k].OnTick();
 #ifndef EA_TREND
     if (!ea[e.k].g_avvisoOra.empty()) AVVISI++;
