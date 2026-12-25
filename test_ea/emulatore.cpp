@@ -3,7 +3,7 @@
 // Ogni candela a 5 minuti diventa 4 prezzi: apertura, i due estremi, chiusura.
 // Uso: emulatore <cartella_csv> <capitale> <livello> <spread 0/1> <scenario> [chiave=valore ...]
 // Chiavi: simboli=SPX500+NAS100  rsi=2 (RischioRSI2Base)  orb=0 (AttivaORB)  minuti=60 (MinutiDopoApertura)  stop=3 (StopEmergenzaATR)  minlot=0.1
-//         solo con -DEA_ZONA: rsi = RischioB, zona=4 (RischioZona), stopb=0 e stopz=0 (stop di emergenza), ue=1 (ServerOraLegaleUE), offset=7, maxspread=0.03
+//         solo con -DEA_ZONA: rsi = RischioB, zona=4 (RischioZona), stopb=0 e stopz=0 (stop di emergenza), media=0 (UscitaPrezzoMedio), ue=1 (ServerOraLegaleUE), offset=7, maxspread=0.03
 //         inizio=2021.12.11 (prima giornata)  veloce=1 (chiama l'EA solo all'apertura e alla chiusura di ogni candela M5)  trend=2 (RischioTrend, solo con -DEA_TREND)  lista=simboli_std.csv (altro elenco di strumenti)
 #include <algorithm>
 #include <cmath>
@@ -110,6 +110,7 @@ const Barra *barra(int per, int i) {
 }
 #define SERIE(N, F) auto N(const void *, int per, int i) -> decltype(Barra::F) { auto b = barra(per, i); return b ? b->F : 0; }
 template <size_t N> void ArrayInitialize(double (&a)[N], double v) { std::fill(a, a + N, v); }
+template <size_t N> void ArrayInitialize(int (&a)[N], int v) { std::fill(a, a + N, v); }
 SERIE(iTime, t) SERIE(iOpen, o) SERIE(iHigh, h) SERIE(iLow, l) SERIE(iClose, c)
 int iBars(const void *, int) { return (int)S[CUR].id + 1; }
 double iMA(const void *, int per, int n, int, int, int, int sh) { double x = 0; for (int i = sh; i < sh + n; i++) x += iClose(nullptr, per, i); return x / n; }
@@ -169,7 +170,7 @@ int main(int argc, char **argv) {
   LOG = getenv("LOG") != nullptr;
   std::map<string, string> op;   // impostazioni dell'EA diverse da quelle predefinite
   for (int i = 6; i < argc; i++) { string a = argv[i]; size_t u = a.find('='); if (u == string::npos) return 1; op[a.substr(0, u)] = a.substr(u + 1); }
-  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "trend" && x.first != "lista" && x.first != "minlot" && x.first != "zona" && x.first != "stopb" && x.first != "stopz" && x.first != "ue" && x.first != "offset" && x.first != "maxspread" && x.first != "inizio" && x.first != "veloce") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
+  for (auto &x : op) if (x.first != "simboli" && x.first != "rsi" && x.first != "orb" && x.first != "minuti" && x.first != "stop" && x.first != "trend" && x.first != "lista" && x.first != "minlot" && x.first != "zona" && x.first != "stopb" && x.first != "stopz" && x.first != "media" && x.first != "ue" && x.first != "offset" && x.first != "maxspread" && x.first != "inizio" && x.first != "veloce") { fprintf(stderr, "chiave sconosciuta: %s\n", x.first.c_str()); return 1; }
   if (op.count("minlot")) MINLOT = atof(op["minlot"].c_str());
   auto imposta = [&](EA &e) {
 #ifdef EA_TREND
@@ -184,6 +185,7 @@ int main(int argc, char **argv) {
     if (op.count("minuti")) e.MinutiDopoApertura = atoi(op["minuti"].c_str());
     if (op.count("stopb")) e.StopEmergenzaB = atof(op["stopb"].c_str());
     if (op.count("stopz")) e.StopEmergenzaZona = atof(op["stopz"].c_str());
+    if (op.count("media")) e.UscitaPrezzoMedio = atoi(op["media"].c_str()) != 0;
     if (op.count("ue")) e.ServerOraLegaleUE = atoi(op["ue"].c_str()) != 0;
     if (op.count("offset")) e.OffsetServerNY = atoi(op["offset"].c_str());
     if (op.count("maxspread")) e.MaxSpreadZona = atof(op["maxspread"].c_str());

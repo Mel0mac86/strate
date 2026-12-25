@@ -10,7 +10,7 @@ File: [`mql4/RSI2_ORB_4x.mq4`](mql4/RSI2_ORB_4x.mq4)
 
 **Configurazione più prudente:** per usare solo RSI(2) su S&P 500, Nasdaq e Dow con l'1% di rischio, carica `mql4/RSI2_3_indici_USA.set` nelle proprietà dell'EA. Prove e istruzioni sono in [PROVA_SOLIDA.md](PROVA_SOLIDA.md).
 
-**Expert Advisor più recente:** `mql4/B_ZONA_RUMORE.mq4`, strategia B al 2% e zona di rumore al 4% su Nasdaq 100 e S&P 500. Istruzioni e metriche sono in [B_ZONA_RUMORE.md](B_ZONA_RUMORE.md).
+**Expert Advisor più recente:** `mql4/B_ZONA_RUMORE.mq4`, strategia B al 2% e zona di rumore al 4% su Nasdaq 100 e S&P 500. Dalla versione 1.10 ha l'uscita sul prezzo medio della giornata (`UscitaPrezzoMedio`). Istruzioni e metriche sono in [B_ZONA_RUMORE.md](B_ZONA_RUMORE.md).
 
 **Secondo Expert Advisor:** `mql4/RSI2_TREND.mq4` usa RSI(2) su 11 indici, oro e rame, più un trend Donchian 55/20 su oro e rame. Istruzioni e metriche sono in [RSI2_TREND.md](RSI2_TREND.md).
 

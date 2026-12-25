@@ -58,7 +58,7 @@ Versioni scritte da Grok, con i rischi indicati da lui.
 | 4. Conferma dell'altro indice 4 / 2 / 0% | 261,70 € | −25% | 184,83 € | 53,10 € | 59.121 € | −27% | 237,43 € |
 | 5. B in due stadi, trailing 0,75 | 408,54 € | −28% | 172,25 € | 81,40 € | 69.570 € | −26% | 306,92 € |
 
-I 69 conti si sovrappongono e comprendono gli anni usati per la selezione.
+I 69 conti si sovrappongono e comprendono gli anni usati per la selezione. Il risultato dell'ultimo anno da 50 € dipende molto dal lotto minimo: il vantaggio dell'uscita sul prezzo medio in quell'anno non viene dalla regola ([TRAILING_STOP.md](TRAILING_STOP.md)).
 
 ## Note
 

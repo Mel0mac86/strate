@@ -11,7 +11,7 @@
 //| Provarlo in demo. Istruzioni e metriche: B_ZONA_RUMORE.md         |
 //+------------------------------------------------------------------+
 #property copyright "strate - backtest CFD"
-#property version   "1.00"
+#property version   "1.10"
 #property strict
 #property description "Strategia B (RSI(2) giornaliero) + zona di rumore su Nasdaq 100 e S&P 500"
 #property description "Rischio in % del conto. Provare in demo: vedi B_ZONA_RUMORE.md"
@@ -41,6 +41,7 @@ input string   _Zona                 = "===== Zona di rumore (intraday, acquisti
 input bool     AttivaZona            = true;    // Attiva la zona di rumore
 input double   Moltiplicatore        = 1.5;     // Ampiezza della zona: N volte il movimento medio di quell'ora
 input int      GiorniMedia           = 14;      // Sedute usate per il movimento medio
+input bool     UscitaPrezzoMedio     = true;    // Esce anche se il prezzo torna oltre il prezzo medio della giornata
 input int      OffsetServerNY        = 7;       // Ore: ora del server meno ora di New York (in inverno)
 input bool     ServerOraLegaleUE     = false;   // true se il server cambia l'ora con l'Europa e non con gli USA
 input int      MaxRitardoZona        = 10;      // Non entrare se sono passati piu' di N minuti dal controllo
@@ -75,6 +76,7 @@ datetime g_zGiornoFatto = 0;      // ultimo controllo eseguito: giorno e numero
 int      g_zFatto      = -1;
 int      g_zPrima      = 0;       // segnale prima e dopo l'ultimo controllo (1 = compra, -1 = vendi, 0 = fuori)
 int      g_zOggi       = 0;
+bool     g_zMedio      = false;   // questo segnale e' gia' stato chiuso dal prezzo medio: si resta fuori finche' non cambia
 double   g_zSopra      = 0;
 double   g_zSotto      = 0;
 //--- messaggi
@@ -490,25 +492,38 @@ bool PreparaZona(datetime oggi)
   }
 
 // Rigioca la seduta di oggi fino al controllo `ultimo`: cosi' un riavvio o un ingresso saltato non cambiano il segnale.
+// Il prezzo medio e' la media di (massimo + minimo + chiusura) / 3 delle candele M5 dalle 9:30 al controllo.
+// Dopo un'uscita sul prezzo medio il segnale continua a essere seguito, ma non si rientra finche' non cambia.
 bool SegnaleZona(datetime oggi, int ultimo)
   {
-   double chiusure[12];
+   double chiusure[12], somma[12];
+   int candele[12];
    double apertura = 0;
    int minutoApertura = -1;
    ArrayInitialize(chiusure, 0);
+   ArrayInitialize(somma, 0);
+   ArrayInitialize(candele, 0);
    for(int i = 0; i < 400; i++)
      {
       datetime bt = iTime(NULL, PERIOD_M5, i);
       if(bt == 0 || GiornoNY(bt) != oggi) break;
       int m = MinutiNY(bt);
       if(m < APERTURA) break;
+      double c = iClose(NULL, PERIOD_M5, i);
+      double tipico = (iHigh(NULL, PERIOD_M5, i) + iLow(NULL, PERIOD_M5, i) + c) / 3.0;
       for(int k = 0; k <= ultimo; k++)
-         if(chiusure[k] == 0 && m < MinutoControllo(k)) chiusure[k] = iClose(NULL, PERIOD_M5, i);
+        {
+         if(m >= MinutoControllo(k)) continue;
+         if(chiusure[k] == 0) chiusure[k] = c;
+         somma[k] += tipico;
+         candele[k]++;
+        }
       apertura = iOpen(NULL, PERIOD_M5, i);
       minutoApertura = m;
      }
    if(minutoApertura != APERTURA || apertura <= 0) return(false);
    int pos = 0;
+   g_zMedio = false;
    for(int k = 0; k <= ultimo; k++)
      {
       double c = chiusure[k];
@@ -518,6 +533,9 @@ bool SegnaleZona(datetime oggi, int ultimo)
       if((pos == 1 && c < g_zSopra) || (pos == -1 && c > g_zSotto)) pos = 0;
       if(pos == 0 && c > g_zSopra)      pos = 1;
       else if(pos == 0 && c < g_zSotto) pos = -1;
+      // il prezzo medio si guarda dai controlli dopo quello d'ingresso
+      if(pos != g_zPrima || pos == 0) g_zMedio = false;
+      else if(UscitaPrezzoMedio && candele[k] > 0 && pos * (c - somma[k] / candele[k]) < 0) g_zMedio = true;
      }
    g_zOggi = pos;
    return(true);
@@ -567,11 +585,11 @@ void GestisciZona()
    if(k < 0) { g_stato += "\nZona: primo controllo alle 10:00 di New York"; return; }
    bool nuovo = (g_zGiornoFatto != oggi || g_zFatto != k);
    if(nuovo && !SegnaleZona(oggi, k)) { g_stato += "\nZona: manca la candela M5 delle 9:30, oggi non si opera"; return; }
-   g_stato += StringFormat("\nZona: %s - %s  segnale %s  posizione %s", DoubleToString(g_zSotto, Digits), DoubleToString(g_zSopra, Digits),
-                           NomeDirezione(g_zOggi), NomeDirezione(dir));
+   g_stato += StringFormat("\nZona: %s - %s  segnale %s%s  posizione %s", DoubleToString(g_zSotto, Digits), DoubleToString(g_zSopra, Digits),
+                           NomeDirezione(g_zOggi), (g_zMedio ? " (chiuso dal prezzo medio)" : ""), NomeDirezione(dir));
    if(!nuovo || !possoOperare) return;
 
-   if(dir != 0 && dir != g_zOggi)
+   if(dir != 0 && (dir != g_zOggi || g_zMedio))
      {
       if(!Chiudi("ZONA", MagicZona)) return;
       dir = 0;

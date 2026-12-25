@@ -7,7 +7,7 @@
 ## In breve
 
 - **I trailing stop classici peggiorano la strategia:** distanza fissa, dopo un certo guadagno, a percentuale, sui minimi precedenti. Nel 2004–2021 70 su 71 hanno guadagnato meno della versione attuale.
-- **Uno funziona, sulla zona di rumore: uscire quando il prezzo torna oltre il prezzo medio della giornata.** Nei 5 anni 50 € diventano 315,78 € invece di 284,73 €, con lo stesso calo.
+- **Uno funziona, sulla zona di rumore: uscire quando il prezzo torna oltre il prezzo medio della giornata.** Nei 5 anni 50 € diventano 315,78 € invece di 284,73 €, con lo stesso calo. Sull'ultimo anno però non aiuta (vedi sotto).
 - **Su B, vendere non subito ma con un trailing a 1 ATR** ha superato la selezione, ma è fragile: funziona solo con certe distanze, migliora 10 anni su 23 e sul conto aggiunge poco. Lo lascerei fuori.
 
 ## L'uscita sul prezzo medio
@@ -63,6 +63,8 @@ Fra 0,25 e 1,1 ATR migliora, da 1,25 in poi negli ultimi 5 anni peggiora, perch�
 | B: trailing a 0,5 ATR dopo 1 ATR di guadagno | 220,58 € | −29% | 1,25 | 121,86 € | 62,19 € | 39.684 € | 250,21 € | 1% |
 
 I 69 conti si sovrappongono e comprendono gli anni usati per la scelta: la prova che conta sono gli ultimi 5 anni.
+
+**Correzione sull'ultimo anno.** Il salto da 61,64 € a 76,50 € non viene dalla regola: in quell'anno cambia solo 13 uscite, con effetto quasi nullo. Il resto è arrotondamento al lotto minimo su un conto molto piccolo. Nell'emulatore di MT4 l'Expert Advisor fa 77,66 € con l'uscita e 78,42 € senza; con 10.000 € sono 13.699 € e 13.903 €. Sui 5 anni invece il vantaggio resta: 63.909 € contro 56.830 €.
 
 ## Tutti gli 83 trailing provati
 
@@ -158,6 +160,6 @@ Somma dei risultati in ATR (escursioni medie giornaliere); fra parentesi la diff
 
 - Con 83 prove qualcuna può passare per caso. L'uscita sul prezzo medio è più credibile perché regge quasi sempre cambiando la frequenza di controllo e ha una logica già nota (il VWAP dello studio).
 - Lo stop è calcolato su candele a 5 minuti per la zona e giornaliere per B: il percorso dentro la candela non si conosce, e nel dubbio ho contato il caso peggiore.
-- L'Expert Advisor `B_ZONA_RUMORE.mq4` non ha ancora questa uscita.
+- L'uscita sul prezzo medio è nell'Expert Advisor `B_ZONA_RUMORE.mq4` dalla versione 1.10, con l'opzione `UscitaPrezzoMedio` ([B_ZONA_RUMORE.md](B_ZONA_RUMORE.md)).
 
 Per riprodurre: `python scripts/trailing.py dati/ .`, `python scripts/trailing_conto.py dati/ .` e `python scripts/report_trailing.py .` (meno di 1 minuto in tutto).
