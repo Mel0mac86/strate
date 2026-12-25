@@ -40,6 +40,8 @@ Le strategie qui sotto hanno guadagnato molto fra dicembre 2023 e dicembre 2026,
 
 **Strategia B con rischio che cresce col conto: [B_RISCHIO_CRESCENTE.md](B_RISCHIO_CRESCENTE.md)**: scalini da 100 € e 200 €, prova su 205 periodi di 5 anni.
 
+**Più guadagno negli ultimi 2 anni: [DUE_ANNI.md](DUE_ANNI.md)**: 844 combinazioni a 4 livelli di rischio, con controllo su altri periodi e sull'ordine dei trade.
+
 **Expert Advisor MT4: [MQL4.md](MQL4.md)**: RSI(2) + ORB con rischio fisso in % del conto al livello 4x (`mql4/RSI2_ORB_4x.mq4`), solo per conto demo.
 
 ## Report sul periodo 2023–2026

@@ -56,11 +56,11 @@ def frontiera(X):
     return X[X[PF] > X[PF].cummax().shift().fillna(0)]
 
 
-def prepara(data, serve):
+def prepara(data, serve, date=(T5, DA, TRE, ANNO)):
     """Carica i prezzi e calcola i trade di ogni coppia (strategia, strumento)."""
     G["D"] = {s: B.carica_daily(data, s)["2003":FINE] for s in list(P.NOMI) + [c for c in R.CAMBI if c not in P.NOMI]}
     G["pct"] = {s: K.COSTO_LATO[s] / G["D"][s].close[V.T_SCELTA:V.T1].mean() if s in K.COSTO_LATO else K.COSTO_LATO_PCT[s] for s in P.NOMI}
-    G["serve"], G["date"] = serve, (T5, DA, TRE, ANNO)
+    G["serve"], G["date"] = serve, date
     with Pool(4) as p:
         G["it"] = {k: v for x in p.imap_unordered(_intenti, sorted({s for _, s in serve}), 1) for k, v in x.items()}
 
