@@ -69,7 +69,7 @@ Costi inclusi, fino al 10/12/2026.
 
 **Rischio in % del conto:** si ricalcola a ogni trade sul conto del momento. "4% su 1 ATR" vuol dire che si perde il 4% se il prezzo va contro di un'escursione giornaliera media: **non è una perdita massima garantita**.
 
-**Nessuno stop loss,** come nel backtest. Se il computer si spegne con una posizione aperta, nessuno la chiude. Per avere uno stop presso il broker imposta `StopEmergenzaZona = 2` e `StopEmergenzaB = 5` (in ATR): in 5 anni 50 € diventano 260,37 € invece di 272,16 €. È una protezione che costa poco, soprattutto su un conto reale.
+**Nessuno stop loss,** come nel backtest. Se il computer si spegne con una posizione aperta, nessuno la chiude. Per avere uno stop presso il broker imposta `StopEmergenzaZona = 2` (in ATR): in 22 anni non è mai scattato, quindi non costa niente. Per B lascia 0, oppure 10 come protezione estrema: uno stop a 5 ATR negli ultimi 5 anni costava poco (260,37 € invece di 272,16 €), ma nel 2004–2021 toglieva circa un terzo del guadagno di B ([PERDITE.md](PERDITE.md)).
 
 ## Prove fatte
 

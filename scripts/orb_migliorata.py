@@ -117,7 +117,7 @@ def rumore(S, mult, verso, vol, ritardo=0, giorni=14, passo=6):
     peggio = [L[t.d, t.i:t.j + 1].min() if t.dir > 0 else H[t.d, t.i:t.j + 1].max() for t in x.itertuples()]
     dist = atr[x.d.values]
     r = (x.dir * (x.usc - x.ent) - S["k"] * (x.ent + x.usc)) / dist
-    return pd.DataFrame({"g": S["g"][x.d.values], "dir": x.dir, "ent": x.ent, "fermato": False, "usc": x.usc, "dist": dist, "peggio": peggio, "r": r})
+    return pd.DataFrame({"g": S["g"][x.d.values], "dir": x.dir, "ent": x.ent, "fermato": False, "usc": x.usc, "dist": dist, "peggio": peggio, "r": r, "i": x.i, "j": x.j})
 
 
 ORB = list(product((5, 15, 30, 60), VERSI, RANGE, VOL, (None, 2.0), (1.0, .5)))
